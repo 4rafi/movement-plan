@@ -18,8 +18,8 @@ class WidgetBridge(private val appContext: Context) {
             val snapshot = WidgetStateStore.save(appContext, json) ?: return
             TodayWidgetRenderer.refresh(appContext, snapshot.forToday(localToday(), localWeekStart()))
             MidnightAlarm.schedule(appContext)
-        } catch (ignored: RuntimeException) {
-            // A bad payload must not crash the WebView thread.
+        } catch (ignored: Exception) {
+            // A bad payload or a too-large widget update must not crash the WebView thread.
         }
     }
 }

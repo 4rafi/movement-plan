@@ -24,17 +24,22 @@ internal fun widgetPaletteContext(context: Context, night: Boolean): Context {
 }
 
 /**
- * RemoteViews cannot draw a dashed ring or an arbitrary arc, so each circle is a bitmap.
- * A full fraction is a solid disc. Anything less is a dashed track plus a solid arc from 12 o'clock.
+ * Only the Walk progress arc is a bitmap. Log, Fast, and Train use tinted vectors.
+ * The bitmap is capped so a 44dp ring does not become a 176px xxxhdpi parcel.
  */
 internal object RingBitmap {
+    private const val MAX_PX = 132
+
     fun create(context: Context, fraction: Float, fillColor: Int, trackColor: Int): Bitmap {
-        val size = context.resources.getDimensionPixelSize(R.dimen.widget_circle).coerceAtLeast(1)
-        val stroke = context.resources.getDimension(R.dimen.widget_ring_stroke)
-        val dashOn = context.resources.getDimension(R.dimen.widget_dash_on)
-        val dashGap = context.resources.getDimension(R.dimen.widget_dash_gap)
+        val full = context.resources.getDimensionPixelSize(R.dimen.widget_circle).coerceAtLeast(1)
+        val size = full.coerceAtMost(MAX_PX)
+        val scale = size.toFloat() / full.toFloat()
+        val stroke = context.resources.getDimension(R.dimen.widget_ring_stroke) * scale
+        val dashOn = context.resources.getDimension(R.dimen.widget_dash_on) * scale
+        val dashGap = context.resources.getDimension(R.dimen.widget_dash_gap) * scale
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-        bitmap.density = context.resources.displayMetrics.densityDpi
+        val density = context.resources.displayMetrics.densityDpi
+        bitmap.density = (density * size / full.toFloat()).toInt().coerceAtLeast(1)
         val canvas = Canvas(bitmap)
         val clamped = fraction.coerceIn(0f, 1f)
         if (clamped >= 1f) {

@@ -2,11 +2,15 @@ package com.rafi.movementplan
 
 import android.content.Context
 import android.content.res.Configuration
+import android.graphics.PorterDuffColorFilter
+import android.os.Parcel
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.RemoteViews
 import android.widget.TextView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -46,6 +50,28 @@ class WidgetNightModeTest {
         assertEquals(LIGHT_FAST_LABEL, fastLabel(views, night = false, landscape = true))
         assertEquals(DARK_FAST, fastLabel(views, night = true, landscape = false))
         assertEquals("60/90 min", walkText(views, night = false, landscape = false))
+        assertEquals(GLYPH_ON_LIGHT, glyphTint(views, night = false, landscape = true))
+        assertEquals(GLYPH_ON_DARK, glyphTint(views, night = true, landscape = false))
+        assertEquals(LIGHT_TEAL, imageTint(views, R.id.ring_log, night = false, landscape = false))
+        assertEquals(DARK_TEAL, imageTint(views, R.id.ring_log, night = true, landscape = true))
+        assertEquals(LIGHT_TRACK, imageTint(views, R.id.ring_train, night = false, landscape = true))
+        assertEquals(DARK_TRACK, imageTint(views, R.id.ring_train, night = true, landscape = false))
+    }
+
+    @Test
+    @Config(qualifiers = "xxxhdpi")
+    fun serializedRemoteViewsStayUnderTheBinderLimit() {
+        val context = RuntimeEnvironment.getApplication()
+        val views = TodayWidgetRenderer.views(context, snapshot, null)
+        val parcel = Parcel.obtain()
+        try {
+            views.writeToParcel(parcel, 0)
+            val size = parcel.dataSize()
+            println("RemoteViews payload bytes=$size")
+            assertTrue("RemoteViews payload is $size bytes", size < 300 * 1024)
+        } finally {
+            parcel.recycle()
+        }
     }
 
     private fun logLabel(views: RemoteViews, night: Boolean, landscape: Boolean): Int {
@@ -79,6 +105,18 @@ class WidgetNightModeTest {
         return views.apply(themed, FrameLayout(themed))
     }
 
+    private fun glyphTint(views: RemoteViews, night: Boolean, landscape: Boolean): Int {
+        return imageTint(views, R.id.icon_log, night, landscape)
+    }
+
+    private fun imageTint(views: RemoteViews, id: Int, night: Boolean, landscape: Boolean): Int {
+        val icon = applied(views, night, landscape).findViewById<ImageView>(id)
+        val filter = icon.colorFilter as PorterDuffColorFilter
+        val color = PorterDuffColorFilter::class.java.getDeclaredField("mColor")
+        color.isAccessible = true
+        return color.getInt(filter)
+    }
+
     private fun field(target: Any, name: String): Any? {
         val field = RemoteViews::class.java.getDeclaredField(name)
         field.isAccessible = true
@@ -90,5 +128,9 @@ class WidgetNightModeTest {
         private const val DARK_TEAL = 0xFF2DD4BF.toInt()
         private const val LIGHT_FAST_LABEL = 0xFFB45309.toInt()
         private const val DARK_FAST = 0xFFF59E0B.toInt()
+        private const val GLYPH_ON_LIGHT = 0xFFFFFFFF.toInt()
+        private const val GLYPH_ON_DARK = 0xFF1C1917.toInt()
+        private const val LIGHT_TRACK = 0xFFD6D0C6.toInt()
+        private const val DARK_TRACK = 0xFF4A4540.toInt()
     }
 }

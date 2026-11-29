@@ -1,5 +1,6 @@
 package com.rafi.movementplan
 
+import android.util.Log
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
@@ -35,7 +36,11 @@ internal object TodayWidgetRenderer {
         if (ids.isEmpty()) return
         val state = snapshot ?: WidgetStateStore.load(context)
         for (id in ids) {
-            manager.updateAppWidget(id, views(context, state, manager.getAppWidgetOptions(id)))
+            try {
+                manager.safeUpdateAppWidget(id, views(context, state, manager.getAppWidgetOptions(id)))
+            } catch (failure: Exception) {
+                Log.e("TodayWidget", "Widget update failed for id=$id", failure)
+            }
         }
     }
 
@@ -179,14 +184,30 @@ internal object TodayWidgetRenderer {
         dayMetrics: Context,
         nightMetrics: Context,
     ) {
-        val dayRing = RingBitmap.create(dayMetrics, dayFraction, dayFill, dayTrack)
-        val nightRing = RingBitmap.create(nightMetrics, nightFraction, nightFill, nightTrack)
-        views.setIcon(
-            ringId,
-            "setImageIcon",
-            Icon.createWithBitmap(dayRing),
-            Icon.createWithBitmap(nightRing),
-        )
+        val dayDone = dayFraction >= 1f
+        val nightDone = nightFraction >= 1f
+        val sharedVector = (dayFraction <= 0f || dayDone) &&
+            (nightFraction <= 0f || nightDone) &&
+            dayDone == nightDone
+        if (sharedVector) {
+            views.setImageViewResource(
+                ringId,
+                if (dayDone) R.drawable.widget_ring_solid else R.drawable.widget_ring_dashed,
+            )
+            views.setColorInt(
+                ringId,
+                "setColorFilter",
+                if (dayDone) dayFill else dayTrack,
+                if (nightDone) nightFill else nightTrack,
+            )
+        } else {
+            views.setIcon(
+                ringId,
+                "setImageIcon",
+                Icon.createWithBitmap(RingBitmap.create(dayMetrics, dayFraction, dayFill, dayTrack)),
+                Icon.createWithBitmap(RingBitmap.create(nightMetrics, nightFraction, nightFill, nightTrack)),
+            )
+        }
         views.setColorInt(iconId, "setColorFilter", dayGlyph, nightGlyph)
         views.setColorInt(labelId, "setTextColor", dayLabel, nightLabel)
     }
@@ -333,7 +354,15 @@ internal object TodayWidgetRenderer {
         glyphColor: Int,
         context: Context,
     ) {
-        views.setImageViewBitmap(ringId, RingBitmap.create(context, fraction, fill, track))
+        if (fraction <= 0f || fraction >= 1f) {
+            views.setImageViewResource(
+                ringId,
+                if (fraction >= 1f) R.drawable.widget_ring_solid else R.drawable.widget_ring_dashed,
+            )
+            views.setInt(ringId, "setColorFilter", if (fraction >= 1f) fill else track)
+        } else {
+            views.setImageViewBitmap(ringId, RingBitmap.create(context, fraction, fill, track))
+        }
         views.setInt(iconId, "setColorFilter", glyphColor)
         views.setTextColor(labelId, labelColor)
     }
@@ -351,5 +380,13 @@ internal object TodayWidgetRenderer {
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
+    }
+}
+
+internal fun AppWidgetManager.safeUpdateAppWidget(appWidgetId: Int, views: RemoteViews) {
+    try {
+        updateAppWidget(appWidgetId, views)
+    } catch (failure: Exception) {
+        Log.e("TodayWidget", "updateAppWidget failed for id=$appWidgetId", failure)
     }
 }
