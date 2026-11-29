@@ -4,11 +4,11 @@
     android:height="@dimen/widget_circle"
     android:viewportWidth="44"
     android:viewportHeight="44">
-    <!-- 2.5dp stroke, 4dp dash, 3.5dp gap. White so setColorFilter supplies the day or night colour. -->
+    <!-- 2.5dp stroke, 4dp dash, 3.5dp gap. The picker draws this untinted; setColorFilter overrides at runtime. -->
     <path
         android:fillColor="@android:color/transparent"
         android:pathData="M22.00,1.25A20.75,20.75 0 0 1 25.98,1.63 M29.34,2.59A20.75,20.75 0 0 1 32.92,4.36 M35.73,6.44A20.75,20.75 0 0 1 38.45,9.36 M40.34,12.30A20.75,20.75 0 0 1 41.86,15.99 M42.59,19.41A20.75,20.75 0 0 1 42.70,23.40 M42.17,26.86A20.75,20.75 0 0 1 40.87,30.64 M39.15,33.68A20.75,20.75 0 0 1 36.60,36.75 M33.91,38.99A20.75,20.75 0 0 1 30.44,40.96 M27.13,42.10A20.75,20.75 0 0 1 23.19,42.72 M19.69,42.62A20.75,20.75 0 0 1 15.78,41.80 M12.55,40.47A20.75,20.75 0 0 1 9.19,38.32 M6.63,35.94A20.75,20.75 0 0 1 4.24,32.73 M2.69,29.60A20.75,20.75 0 0 1 1.59,25.76 M1.25,22.28A20.75,20.75 0 0 1 1.58,18.30 M2.49,14.93A20.75,20.75 0 0 1 4.21,11.32 M6.25,8.49A20.75,20.75 0 0 1 9.14,5.72 M12.05,3.79A20.75,20.75 0 0 1 15.72,2.22 M19.13,1.45A20.75,20.75 0 0 1 22.00,1.25"
-        android:strokeColor="#FFFFFF"
+        android:strokeColor="@color/widget_ring_empty"
         android:strokeLineCap="butt"
         android:strokeWidth="2.5" />
 </vector>

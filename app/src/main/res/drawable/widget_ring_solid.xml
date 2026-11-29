@@ -4,8 +4,8 @@
     android:height="@dimen/widget_circle"
     android:viewportWidth="44"
     android:viewportHeight="44">
-    <!-- White so setColorFilter supplies the day or night fill. -->
+    <!-- Picker colour when drawn untinted. setColorFilter overrides at runtime. -->
     <path
-        android:fillColor="#FFFFFF"
+        android:fillColor="@color/widget_done"
         android:pathData="M22,0C34.15,0 44,9.85 44,22C44,34.15 34.15,44 22,44C9.85,44 0,34.15 0,22C0,9.85 9.85,0 22,0Z" />
 </vector>

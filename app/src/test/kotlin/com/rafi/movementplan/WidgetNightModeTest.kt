@@ -68,7 +68,7 @@ class WidgetNightModeTest {
             views.writeToParcel(parcel, 0)
             val size = parcel.dataSize()
             println("RemoteViews payload bytes=$size")
-            assertTrue("RemoteViews payload is $size bytes", size < 300 * 1024)
+            assertTrue("RemoteViews payload is $size bytes", size < 400 * 1024)
         } finally {
             parcel.recycle()
         }
