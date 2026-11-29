@@ -5,18 +5,34 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
+
+internal fun walkLabel(walked: Int, target: Int, compact: Boolean): String {
+    return if (compact) "$walked/$target" else "$walked/$target min"
+}
+
+/** Drop the " min" suffix on a narrow 4-cell slot or when the font scale would overflow 11.5sp. */
+internal fun compactWalkLabel(context: Context, options: Bundle?): Boolean {
+    val width = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) ?: 0
+    val fontScale = context.resources.configuration.fontScale
+    return fontScale >= 1.15f || width in 1 until 300
+}
 
 internal object TodayWidgetRenderer {
     fun refresh(context: Context, snapshot: TodaySnapshot? = null) {
         val manager = AppWidgetManager.getInstance(context)
-        val ids = manager.getAppWidgetIds(ComponentName(context, TodayWidgetProvider::class.java))
+        val component = ComponentName(context, TodayWidgetProvider::class.java)
+        val ids = manager.getAppWidgetIds(component)
         if (ids.isEmpty()) return
-        manager.updateAppWidget(ids, views(context, snapshot ?: WidgetStateStore.load(context)))
+        val state = snapshot ?: WidgetStateStore.load(context)
+        for (id in ids) {
+            manager.updateAppWidget(id, views(context, state, manager.getAppWidgetOptions(id)))
+        }
     }
 
-    fun views(context: Context, state: TodaySnapshot): RemoteViews {
+    fun views(context: Context, state: TodaySnapshot, options: Bundle? = null): RemoteViews {
         val themed = widgetThemedContext(context)
         val track = ContextCompat.getColor(themed, R.color.widget_ring_empty)
         val done = ContextCompat.getColor(themed, R.color.widget_done)
@@ -82,7 +98,10 @@ internal object TodayWidgetRenderer {
             walkGlyph,
             themed,
         )
-        views.setTextViewText(R.id.label_walk, "$walked/$target min")
+        views.setTextViewText(
+            R.id.label_walk,
+            walkLabel(walked, target, compactWalkLabel(context, options)),
+        )
         views.setContentDescription(
             R.id.slot_log,
             context.getString(if (state.logDone) R.string.widget_cd_log_done else R.string.widget_cd_log_not),

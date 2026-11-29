@@ -6,7 +6,8 @@ import android.webkit.JavascriptInterface
 /**
  * Page entry point: `MovementPlan.updateToday(json)`.
  *
- * JSON fields: date (yyyy-MM-dd), logDone, fastDone, trainDone, walkMin, walkTargetMin.
+ * JSON fields: date (yyyy-MM-dd), weekStart (Monday, yyyy-MM-dd), logDone, fastDone,
+ * trainDone, walkMin, walkTargetMin.
  * The page calls this on load and whenever any of those values change.
  */
 class WidgetBridge(private val appContext: Context) {
@@ -15,7 +16,7 @@ class WidgetBridge(private val appContext: Context) {
         if (json.isNullOrBlank()) return
         try {
             val snapshot = WidgetStateStore.save(appContext, json) ?: return
-            TodayWidgetRenderer.refresh(appContext, snapshot.forToday(localToday()))
+            TodayWidgetRenderer.refresh(appContext, snapshot.forToday(localToday(), localWeekStart()))
             MidnightAlarm.schedule(appContext)
         } catch (ignored: RuntimeException) {
             // A bad payload must not crash the WebView thread.

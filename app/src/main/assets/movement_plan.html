@@ -1074,6 +1074,7 @@ function pushWidgetState(){
   const today = todayISO();
   const payload = {
     date: today,
+    weekStart: weekStartISO(new Date()),
     logDone: loadWeights().some(e => e && e.date === today),
     fastDone: loadFast(),
     trainDone: doneDays.has(new Date().getDay()),

@@ -39,6 +39,7 @@ class MainActivity : AppCompatActivity() {
     }
     private val timeChangeReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
+            MidnightAlarm.schedule(this@MainActivity)
             scheduleMidnightTick()
             refreshWidgetDay()
         }
@@ -149,6 +150,7 @@ class MainActivity : AppCompatActivity() {
             IntentFilter().apply {
                 addAction(Intent.ACTION_TIME_CHANGED)
                 addAction(Intent.ACTION_TIMEZONE_CHANGED)
+                addAction(Intent.ACTION_DATE_CHANGED)
             },
             ContextCompat.RECEIVER_EXPORTED,
         )
