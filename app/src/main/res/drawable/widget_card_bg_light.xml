@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <!-- Literal colour so the launcher cannot swap this for the night resource. -->
+    <solid android:color="#F4F1EB" />
+    <corners android:radius="@dimen/widget_card_radius" />
+</shape>

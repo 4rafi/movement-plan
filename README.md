@@ -5,7 +5,7 @@ Android app for the treadmill, strength, and digestion planner. The UI is `app/s
 - minSdk 26
 - targetSdk 36
 - compileSdk 37
-- versionName 1.0.5 (versionCode 6)
+- versionName 1.0.6 (versionCode 7)
 
 Daylight UI with Home, Train, Track, and Plan. Settings stores height (default 179 cm) and an optional goal weight on the device. The weight log stays on the device and starts empty. Until the first entry, Home shows 135 kg at 179 cm (BMI 42.1). Goal lines stay hidden until a goal is set.
 

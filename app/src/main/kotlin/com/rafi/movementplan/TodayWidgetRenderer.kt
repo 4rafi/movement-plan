@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
@@ -33,25 +34,38 @@ internal object TodayWidgetRenderer {
     }
 
     fun views(context: Context, state: TodaySnapshot, options: Bundle? = null): RemoteViews {
-        val themed = widgetThemedContext(context)
-        val track = ContextCompat.getColor(themed, R.color.widget_ring_empty)
-        val done = ContextCompat.getColor(themed, R.color.widget_done)
-        val fast = ContextCompat.getColor(themed, R.color.widget_fast_done)
-        val labelIdle = ContextCompat.getColor(themed, R.color.widget_label_idle)
-        val glyphIdle = ContextCompat.getColor(themed, R.color.widget_glyph_idle)
-        val glyphOn = ContextCompat.getColor(themed, R.color.widget_glyph_on)
+        val light = render(context, state, options, night = false)
+        val dark = render(context, state, options, night = true)
+        // API 31+ hosts pick the set that matches the launcher, so the card and rings stay together.
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            RemoteViews(light, dark)
+        } else if (systemNightMode()) {
+            dark
+        } else {
+            light
+        }
+    }
+
+    private fun render(
+        context: Context,
+        state: TodaySnapshot,
+        options: Bundle?,
+        night: Boolean,
+    ): RemoteViews {
+        val palette = palette(context, night)
         val views = RemoteViews(context.packageName, R.layout.widget_today)
+        views.setInt(R.id.widget_root, "setBackgroundResource", palette.card)
         bind(
             views,
             R.id.ring_log,
             R.id.icon_log,
             R.id.label_log,
             if (state.logDone) 1f else 0f,
-            done,
-            track,
-            if (state.logDone) done else labelIdle,
-            if (state.logDone) glyphOn else glyphIdle,
-            themed,
+            palette.done,
+            palette.track,
+            if (state.logDone) palette.done else palette.labelIdle,
+            if (state.logDone) palette.glyphOn else palette.glyphIdle,
+            palette.metrics,
         )
         bind(
             views,
@@ -59,11 +73,11 @@ internal object TodayWidgetRenderer {
             R.id.icon_fast,
             R.id.label_fast,
             if (state.fastDone) 1f else 0f,
-            fast,
-            track,
-            if (state.fastDone) fast else labelIdle,
-            if (state.fastDone) glyphOn else glyphIdle,
-            themed,
+            palette.fastFill,
+            palette.track,
+            if (state.fastDone) palette.fastLabel else palette.labelIdle,
+            if (state.fastDone) palette.glyphOn else palette.glyphIdle,
+            palette.metrics,
         )
         bind(
             views,
@@ -71,20 +85,20 @@ internal object TodayWidgetRenderer {
             R.id.icon_train,
             R.id.label_train,
             if (state.trainDone) 1f else 0f,
-            done,
-            track,
-            if (state.trainDone) done else labelIdle,
-            if (state.trainDone) glyphOn else glyphIdle,
-            themed,
+            palette.done,
+            palette.track,
+            if (state.trainDone) palette.done else palette.labelIdle,
+            if (state.trainDone) palette.glyphOn else palette.glyphIdle,
+            palette.metrics,
         )
         val target = state.walkTargetMin.coerceAtLeast(1)
         val walked = state.walkMin.coerceAtLeast(0)
         val fraction = if (walked >= target) 1f else walked.toFloat() / target.toFloat()
         val walkDone = fraction >= 1f
         val walkGlyph = when {
-            walkDone -> glyphOn
-            fraction > 0f -> done
-            else -> glyphIdle
+            walkDone -> palette.glyphOn
+            fraction > 0f -> palette.done
+            else -> palette.glyphIdle
         }
         bind(
             views,
@@ -92,11 +106,11 @@ internal object TodayWidgetRenderer {
             R.id.icon_walk,
             R.id.label_walk,
             fraction,
-            done,
-            track,
-            if (walkDone) done else labelIdle,
+            palette.done,
+            palette.track,
+            if (walkDone) palette.done else palette.labelIdle,
             walkGlyph,
-            themed,
+            palette.metrics,
         )
         views.setTextViewText(
             R.id.label_walk,
@@ -123,6 +137,33 @@ internal object TodayWidgetRenderer {
         views.setOnClickPendingIntent(R.id.slot_train, open(context, MainActivity.SECTION_TRAIN, 13))
         views.setOnClickPendingIntent(R.id.slot_walk, open(context, MainActivity.SECTION_WALK, 14))
         return views
+    }
+
+    private data class Palette(
+        val metrics: Context,
+        val card: Int,
+        val track: Int,
+        val done: Int,
+        val fastFill: Int,
+        val fastLabel: Int,
+        val labelIdle: Int,
+        val glyphIdle: Int,
+        val glyphOn: Int,
+    )
+
+    private fun palette(context: Context, night: Boolean): Palette {
+        val themed = widgetPaletteContext(context, night)
+        return Palette(
+            metrics = themed,
+            card = if (night) R.drawable.widget_card_bg_dark else R.drawable.widget_card_bg_light,
+            track = ContextCompat.getColor(themed, R.color.widget_ring_empty),
+            done = ContextCompat.getColor(themed, R.color.widget_done),
+            fastFill = ContextCompat.getColor(themed, R.color.widget_fast_done),
+            fastLabel = ContextCompat.getColor(themed, R.color.widget_fast_label),
+            labelIdle = ContextCompat.getColor(themed, R.color.widget_label_idle),
+            glyphIdle = ContextCompat.getColor(themed, R.color.widget_glyph_idle),
+            glyphOn = ContextCompat.getColor(themed, R.color.widget_glyph_on),
+        )
     }
 
     private fun bind(
