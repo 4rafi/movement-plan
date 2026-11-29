@@ -8,7 +8,7 @@
     android:minWidth="@dimen/widget_min_width"
     android:maxResizeHeight="@dimen/widget_max_resize_height"
     android:maxResizeWidth="@dimen/widget_max_resize_width"
-    android:previewImage="@drawable/widget_ring_empty"
+    android:previewImage="@drawable/widget_preview"
     android:previewLayout="@layout/widget_today"
     android:resizeMode="horizontal|vertical"
     android:targetCellHeight="1"

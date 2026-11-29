@@ -8,6 +8,7 @@
     <dimen name="widget_max_resize_height">160dp</dimen>
     <dimen name="widget_card_radius">24dp</dimen>
     <dimen name="widget_circle">44dp</dimen>
+    <dimen name="widget_glyph">20dp</dimen>
     <dimen name="widget_ring_stroke">2.5dp</dimen>
     <dimen name="widget_dash_on">4dp</dimen>
     <dimen name="widget_dash_gap">3.5dp</dimen>

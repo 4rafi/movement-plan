@@ -21,14 +21,67 @@ internal object TodayWidgetRenderer {
         val track = ContextCompat.getColor(themed, R.color.widget_ring_empty)
         val done = ContextCompat.getColor(themed, R.color.widget_done)
         val fast = ContextCompat.getColor(themed, R.color.widget_fast_done)
+        val labelIdle = ContextCompat.getColor(themed, R.color.widget_label_idle)
+        val glyphIdle = ContextCompat.getColor(themed, R.color.widget_glyph_idle)
+        val glyphOn = ContextCompat.getColor(themed, R.color.widget_glyph_on)
         val views = RemoteViews(context.packageName, R.layout.widget_today)
-        bind(views, R.id.ring_log, if (state.logDone) 1f else 0f, done, track, themed)
-        bind(views, R.id.ring_fast, if (state.fastDone) 1f else 0f, fast, track, themed)
-        bind(views, R.id.ring_train, if (state.trainDone) 1f else 0f, done, track, themed)
+        bind(
+            views,
+            R.id.ring_log,
+            R.id.icon_log,
+            R.id.label_log,
+            if (state.logDone) 1f else 0f,
+            done,
+            track,
+            if (state.logDone) done else labelIdle,
+            if (state.logDone) glyphOn else glyphIdle,
+            themed,
+        )
+        bind(
+            views,
+            R.id.ring_fast,
+            R.id.icon_fast,
+            R.id.label_fast,
+            if (state.fastDone) 1f else 0f,
+            fast,
+            track,
+            if (state.fastDone) fast else labelIdle,
+            if (state.fastDone) glyphOn else glyphIdle,
+            themed,
+        )
+        bind(
+            views,
+            R.id.ring_train,
+            R.id.icon_train,
+            R.id.label_train,
+            if (state.trainDone) 1f else 0f,
+            done,
+            track,
+            if (state.trainDone) done else labelIdle,
+            if (state.trainDone) glyphOn else glyphIdle,
+            themed,
+        )
         val target = state.walkTargetMin.coerceAtLeast(1)
         val walked = state.walkMin.coerceAtLeast(0)
         val fraction = if (walked >= target) 1f else walked.toFloat() / target.toFloat()
-        bind(views, R.id.ring_walk, fraction, done, track, themed)
+        val walkDone = fraction >= 1f
+        val walkGlyph = when {
+            walkDone -> glyphOn
+            fraction > 0f -> done
+            else -> glyphIdle
+        }
+        bind(
+            views,
+            R.id.ring_walk,
+            R.id.icon_walk,
+            R.id.label_walk,
+            fraction,
+            done,
+            track,
+            if (walkDone) done else labelIdle,
+            walkGlyph,
+            themed,
+        )
         views.setTextViewText(R.id.label_walk, "$walked/$target min")
         views.setContentDescription(
             R.id.slot_log,
@@ -55,13 +108,19 @@ internal object TodayWidgetRenderer {
 
     private fun bind(
         views: RemoteViews,
-        viewId: Int,
+        ringId: Int,
+        iconId: Int,
+        labelId: Int,
         fraction: Float,
         fill: Int,
         track: Int,
+        labelColor: Int,
+        glyphColor: Int,
         context: Context,
     ) {
-        views.setImageViewBitmap(viewId, RingBitmap.create(context, fraction, fill, track))
+        views.setImageViewBitmap(ringId, RingBitmap.create(context, fraction, fill, track))
+        views.setInt(iconId, "setColorFilter", glyphColor)
+        views.setTextColor(labelId, labelColor)
     }
 
     private fun open(context: Context, section: String, requestCode: Int): PendingIntent {
