@@ -6,7 +6,7 @@
     <string name="widget_log">Log</string>
     <string name="widget_fast">Fast</string>
     <string name="widget_train">Train</string>
-    <string name="widget_walk_placeholder">0/150 min</string>
+    <string name="widget_walk_placeholder">0/90 min</string>
     <string name="widget_cd_log_done">Log, done</string>
     <string name="widget_cd_log_not">Log, not done</string>
     <string name="widget_cd_fast_done">Fast, done</string>

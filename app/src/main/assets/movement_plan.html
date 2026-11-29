@@ -381,9 +381,9 @@ body.settings-open #nav{display:none}
     <div class="row">
       <div class="ct">Weekly walking target</div>
       <div class="sp"></div>
-      <span class="sess-pill" id="walkOf">0 of 5 sessions</span>
+      <span class="sess-pill" id="walkOf">0 of 3</span>
     </div>
-    <div style="margin:4px 0 10px"><span class="mins num" id="walkMin">0</span><span class="mins-unit"> / 150 min</span></div>
+    <div style="margin:4px 0 10px"><span class="mins num" id="walkMin">0</span><span class="mins-unit" id="walkUnit"> / 90 min</span></div>
     <div class="bar"><i id="walkBar"></i></div>
     <div class="walk-pills" id="walkPills"></div>
   </div>
@@ -697,7 +697,7 @@ body.settings-open #nav{display:none}
           <span class="dot"></span>
           <div class="k">Weeks 5–8</div>
           <div class="ink" style="font-size:14px;margin-top:2px">30 min continuous, 5 days/week · 2.5–3.0 mph · 1–2% incline</div>
-          <div class="mu" style="font-size:13px;margin-top:2px">Goal: hit 150 min/week. Add 2 resistance days.</div>
+          <div class="mu" style="font-size:13px;margin-top:2px">Goal: hit 90 min/week. Add 2 resistance days.</div>
         </div>
         <div class="tl-item">
           <span class="dot"></span>
@@ -844,7 +844,7 @@ const SETTINGS_KEY = 'movementPlan.settings.v1';
 const CHECKLIST_KEY = 'movementPlan.checklist.v1';
 const FAST_KEY = 'movementPlan.fast.v1';
 const WALK_SESSION_MIN = 30;
-const WALK_TARGET_MIN = 150;
+const WALK_TARGET_MIN = 90;
 const BMI_LINES = [18.5, 25, 30, 35, 40];
 const BMI_BAR_MIN = 15;
 const BMI_BAR_MAX = 50;
@@ -1055,6 +1055,9 @@ function saveFast(on){
 }
 function walkSessionsDone(){
   return WEEK.filter(w => w.walk && doneDays.has(w.d)).length;
+}
+function walkTargetSessions(){
+  return Math.max(1, Math.round(WALK_TARGET_MIN / WALK_SESSION_MIN));
 }
 function weeklyWalkMinutes(){
   return Math.min(WALK_TARGET_MIN, walkSessionsDone() * WALK_SESSION_MIN);
@@ -1654,21 +1657,23 @@ function renderWalk(){
   const todayWalk = walkDays.some(w => w.d === today);
   const todayPending = todayWalk && !doneDays.has(today);
   const minutes = weeklyWalkMinutes();
+  const sessions = walkTargetSessions();
   $('walkMin').textContent = String(minutes);
-  $('walkOf').textContent = completed + ' of 5 sessions';
+  $('walkUnit').textContent = ' / ' + WALK_TARGET_MIN + ' min';
+  $('walkOf').textContent = completed + ' of ' + sessions;
   $('walkBar').style.width = (minutes / WALK_TARGET_MIN * 100) + '%';
   const host = $('walkPills');
   host.textContent = '';
   const pills = [];
-  for (let i = 0; i < completed && pills.length < 5; i++) pills.push('done');
-  if (todayPending && pills.length < 5) pills.push('today');
-  while (pills.length < 5) pills.push('later');
+  for (let i = 0; i < completed && pills.length < sessions; i++) pills.push('done');
+  if (todayPending && pills.length < sessions) pills.push('today');
+  while (pills.length < sessions) pills.push('later');
   pills.forEach(kind => {
     const s = document.createElement('span');
     s.className = kind;
     if (kind === 'done') s.innerHTML = CHECK_SVG;
     else if (kind === 'today') s.textContent = 'Today';
-    else s.textContent = '30 min';
+    else s.textContent = WALK_SESSION_MIN + ' min';
     host.appendChild(s);
   });
 }

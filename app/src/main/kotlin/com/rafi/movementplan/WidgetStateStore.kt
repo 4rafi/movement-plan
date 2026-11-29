@@ -21,7 +21,8 @@ internal data class TodaySnapshot(
     }
 
     companion object {
-        const val DEFAULT_TARGET_MIN = 150
+        /** Empty-widget fallback. The page's WALK_TARGET_MIN is what gets pushed. */
+        const val DEFAULT_TARGET_MIN = 90
 
         fun empty(today: String) = TodaySnapshot(
             date = today,
