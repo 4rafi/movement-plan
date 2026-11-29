@@ -106,6 +106,14 @@ h3{margin:0;font-size:16px;font-weight:700}
   box-shadow:0 6px 16px rgba(15,118,110,.25);margin:2px 0 8px;
 }
 .cta.s{background:#fff;color:var(--tx);box-shadow:none;border:1.5px solid var(--ln)}
+.fast-card{height:72px;border-radius:20px;display:flex;align-items:center;gap:12px;padding:0 18px}
+.fast-switch{width:52px;height:32px;border-radius:16px;background:#E7E2D9;position:relative;flex:none}
+.fast-switch .knob{
+  position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:13px;background:#fff;
+  box-shadow:0 1px 3px rgba(28,25,23,.18);transition:transform .15s ease;
+}
+.fast-switch.on{background:#D97706}
+.fast-switch.on .knob{transform:translateX(20px)}
 .chips{display:flex;gap:6px}
 .chip{
   height:44px;border-radius:22px;background:#fff;color:var(--ink);font-weight:600;font-size:14px;
@@ -373,9 +381,9 @@ body.settings-open #nav{display:none}
     <div class="row">
       <div class="ct">Weekly walking target</div>
       <div class="sp"></div>
-      <span class="sess-pill" id="walkOf">0 of 5 sessions</span>
+      <span class="sess-pill" id="walkOf">0 of 3</span>
     </div>
-    <div style="margin:4px 0 10px"><span class="mins num" id="walkMin">0</span><span class="mins-unit"> / 150 min</span></div>
+    <div style="margin:4px 0 10px"><span class="mins num" id="walkMin">0</span><span class="mins-unit" id="walkUnit"> / 90 min</span></div>
     <div class="bar"><i id="walkBar"></i></div>
     <div class="walk-pills" id="walkPills"></div>
   </div>
@@ -387,6 +395,13 @@ body.settings-open #nav{display:none}
     </div>
     <h2 id="todayTitle" style="margin:2px 0 8px"></h2>
     <div id="todayParts"></div>
+  </div>
+  <div class="card fast-card">
+    <span class="k" id="fastLabel">Fasted today</span>
+    <span class="sp"></span>
+    <button type="button" class="fast-switch" id="fastToggle" role="switch" aria-checked="false" aria-label="Fasted today">
+      <span class="knob"></span>
+    </button>
   </div>
   <button type="button" class="cta" id="startWalk">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8v14.4a.8.8 0 0 0 1.2.7l11.3-7.2a.8.8 0 0 0 0-1.4L8.2 4.1A.8.8 0 0 0 7 4.8z" fill="currentColor"/></svg>
@@ -826,6 +841,10 @@ const DEFAULT_KG = 135;
 const DEFAULT_HEIGHT_CM = 179;
 const WEIGHT_KEY = 'movementPlan.weights.v1';
 const SETTINGS_KEY = 'movementPlan.settings.v1';
+const CHECKLIST_KEY = 'movementPlan.checklist.v1';
+const FAST_KEY = 'movementPlan.fast.v1';
+const WALK_SESSION_MIN = 30;
+const WALK_TARGET_MIN = 90;
 const BMI_LINES = [18.5, 25, 30, 35, 40];
 const BMI_BAR_MIN = 15;
 const BMI_BAR_MAX = 50;
@@ -985,12 +1004,115 @@ function loadSettings(){
 function saveSettings(){
   localStorage.setItem(SETTINGS_KEY, JSON.stringify({heightCm:settings.heightCm, goalKg:settings.goalKg, unit:settings.unit}));
 }
+function weekStartISO(now){
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const day = d.getDay();
+  const delta = day === 0 ? -6 : 1 - day;
+  d.setDate(d.getDate() + delta);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function loadChecklist(){
+  const week = weekStartISO(new Date());
+  checklistWeek = week;
+  doneDays.clear();
+  try {
+    const raw = localStorage.getItem(CHECKLIST_KEY);
+    if (!raw) return;
+    const o = JSON.parse(raw);
+    if (!o || o.weekStart !== week || !Array.isArray(o.days)) {
+      if (o && typeof o.weekStart === 'string' && o.weekStart !== week) {
+        localStorage.setItem(CHECKLIST_KEY, JSON.stringify({weekStart: week, days: []}));
+      }
+      return;
+    }
+    o.days.forEach(d => {
+      if (typeof d === 'number' && d >= 0 && d <= 6) doneDays.add(d);
+    });
+  } catch (err) {}
+}
+function saveChecklist(){
+  const days = Array.from(doneDays).filter(d => typeof d === 'number' && d >= 0 && d <= 6).sort((a, b) => a - b);
+  const week = weekStartISO(new Date());
+  localStorage.setItem(CHECKLIST_KEY, JSON.stringify({weekStart: week, days: days}));
+  checklistWeek = week;
+}
+function ensureChecklistWeek(){
+  const week = weekStartISO(new Date());
+  if (checklistWeek === week) return false;
+  loadChecklist();
+  return true;
+}
+function loadFast(){
+  try {
+    const raw = localStorage.getItem(FAST_KEY);
+    if (!raw) return false;
+    const o = JSON.parse(raw);
+    return !!(o && o.date === todayISO() && o.on === true);
+  } catch (err) { return false; }
+}
+function saveFast(on){
+  localStorage.setItem(FAST_KEY, JSON.stringify({date: todayISO(), on: !!on}));
+}
+function walkSessionsDone(){
+  return WEEK.filter(w => w.walk && doneDays.has(w.d)).length;
+}
+function walkTargetSessions(){
+  return Math.max(1, Math.round(WALK_TARGET_MIN / WALK_SESSION_MIN));
+}
+function weeklyWalkMinutes(){
+  return Math.min(WALK_TARGET_MIN, walkSessionsDone() * WALK_SESSION_MIN);
+}
+function renderFast(){
+  const on = loadFast();
+  const btn = $('fastToggle');
+  btn.classList.toggle('on', on);
+  btn.setAttribute('aria-checked', on ? 'true' : 'false');
+  btn.dataset.date = todayISO();
+}
+function pushWidgetState(){
+  ensureChecklistWeek();
+  const today = todayISO();
+  const payload = {
+    date: today,
+    weekStart: weekStartISO(new Date()),
+    logDone: loadWeights().some(e => e && e.date === today),
+    fastDone: loadFast(),
+    trainDone: doneDays.has(new Date().getDay()),
+    walkMin: weeklyWalkMinutes(),
+    walkTargetMin: WALK_TARGET_MIN
+  };
+  try {
+    if (window.MovementPlan && typeof window.MovementPlan.updateToday === 'function') {
+      window.MovementPlan.updateToday(JSON.stringify(payload));
+    }
+  } catch (err) {}
+}
+function movementRefreshDay(){
+  ensureChecklistWeek();
+  renderFast();
+  renderWeek();
+  renderHome();
+  pushWidgetState();
+}
+function movementOpenSection(section){
+  let tab = 'home';
+  if (section === 'log') tab = 'track';
+  else if (section === 'walk') tab = 'plan';
+  else if (section !== 'fast' && section !== 'train' && section !== 'home') return;
+  const btn = document.querySelector('#nav button[data-tab="' + tab + '"]');
+  if (btn) btn.click();
+  if (section === 'log') showTrack('log');
+  if (section === 'walk') showPlan('week');
+}
+window.__movementRefreshDay = movementRefreshDay;
+window.__movementOpenSection = movementOpenSection;
 
 let settings = loadSettings();
 let logMode = 'last';
 let settingsOpen = false;
 let settingsFrom = null;
 const doneDays = new Set();
+let checklistWeek = '';
 const stack = ['home'];
 const view = {preset:'fit', x0:0, x1:1, y0:50, y1:140};
 let geom = {W:640, H:400, plotLeft:50, plotTop:16, plotW:520, plotH:320};
@@ -1524,31 +1646,35 @@ function renderHome(){
     $('goalCap').hidden = false;
     $('goalCapText').textContent = 'Goal ' + formatKgShort(goal) + ' kg · BMI ' + gb.toFixed(1);
   }
+  renderFast();
   renderWalk();
   renderToday();
 }
 function renderWalk(){
+  if (ensureChecklistWeek()) renderWeek();
   const walkDays = WEEK.filter(w => w.walk);
-  const completed = walkDays.filter(w => doneDays.has(w.d)).length;
+  const completed = walkSessionsDone();
   const today = new Date().getDay();
   const todayWalk = walkDays.some(w => w.d === today);
   const todayPending = todayWalk && !doneDays.has(today);
-  const minutes = Math.min(150, completed * 30);
+  const minutes = weeklyWalkMinutes();
+  const sessions = walkTargetSessions();
   $('walkMin').textContent = String(minutes);
-  $('walkOf').textContent = completed + ' of 5 sessions';
-  $('walkBar').style.width = (minutes / 150 * 100) + '%';
+  $('walkUnit').textContent = ' / ' + WALK_TARGET_MIN + ' min';
+  $('walkOf').textContent = completed + ' of ' + sessions;
+  $('walkBar').style.width = (minutes / WALK_TARGET_MIN * 100) + '%';
   const host = $('walkPills');
   host.textContent = '';
   const pills = [];
-  for (let i = 0; i < completed && pills.length < 5; i++) pills.push('done');
-  if (todayPending && pills.length < 5) pills.push('today');
-  while (pills.length < 5) pills.push('later');
+  for (let i = 0; i < completed && pills.length < sessions; i++) pills.push('done');
+  if (todayPending && pills.length < sessions) pills.push('today');
+  while (pills.length < sessions) pills.push('later');
   pills.forEach(kind => {
     const s = document.createElement('span');
     s.className = kind;
     if (kind === 'done') s.innerHTML = CHECK_SVG;
     else if (kind === 'today') s.textContent = 'Today';
-    else s.textContent = '30 min';
+    else s.textContent = WALK_SESSION_MIN + ' min';
     host.appendChild(s);
   });
 }
@@ -1571,6 +1697,7 @@ function renderToday(){
   });
 }
 function renderWeek(){
+  ensureChecklistWeek();
   const host = $('weekList');
   host.textContent = '';
   const today = new Date().getDay();
@@ -1582,10 +1709,19 @@ function renderWeek(){
     const sub = row.sub + (row.d === today ? (row.sub === '—' ? 'Today' : ' · Today') : '');
     b.innerHTML = '<span class="dl">' + row.label + '</span><span class="grow"><span class="tt">' + row.title + '</span><span class="ts">' + sub + '</span></span><span class="chk' + (doneDays.has(row.d) ? ' on' : '') + '">' + (doneDays.has(row.d) ? CHECK_SVG : '') + '</span>';
     b.addEventListener('click', () => {
-      if (doneDays.has(row.d)) doneDays.delete(row.d);
+      ensureChecklistWeek();
+      const had = doneDays.has(row.d);
+      if (had) doneDays.delete(row.d);
       else doneDays.add(row.d);
+      try { saveChecklist(); }
+      catch (err) {
+        if (had) doneDays.add(row.d);
+        else doneDays.delete(row.d);
+        return;
+      }
       renderWeek();
       renderWalk();
+      pushWidgetState();
     });
     host.appendChild(b);
   });
@@ -1725,12 +1861,14 @@ function addWeight(){
   $('wLb').textContent = '— lb';
   const latest = latestEntry(list);
   refreshDerived();
+  pushWidgetState();
   setWMsg(latest && latest.id === entry.id ? 'Saved. Home and BMI now use this weight.' : 'Saved. Home still follows your most recent date.', false);
 }
 function removeWeight(id){
   const list = loadWeights().filter(e => e.id !== id);
   try { saveWeights(list) } catch (err) { setWMsg('Could not update the saved log.', true);return }
   refreshDerived();
+  pushWidgetState();
   setWMsg(list.length ? 'Entry removed.' : 'Entry removed. Home is back to 135 kg until you log again.', false);
 }
 
@@ -2119,6 +2257,19 @@ document.querySelectorAll('[data-train]').forEach(b => b.addEventListener('click
 document.querySelectorAll('[data-track]').forEach(b => b.addEventListener('click', () => showTrack(b.dataset.track)));
 document.querySelectorAll('[data-plan]').forEach(b => b.addEventListener('click', () => showPlan(b.dataset.plan)));
 $('startWalk').addEventListener('click', () => openTrain('tread'));
+$('fastToggle').addEventListener('click', () => {
+  const btn = $('fastToggle');
+  if (btn.dataset.date !== todayISO()) {
+    renderFast();
+    pushWidgetState();
+    return;
+  }
+  const next = btn.getAttribute('aria-checked') !== 'true';
+  try { saveFast(next); }
+  catch (err) { return; }
+  renderFast();
+  pushWidgetState();
+});
 $('homeGear').addEventListener('click', () => openSettings($('homeGear')));
 $('trackGear').addEventListener('click', () => openSettings($('trackGear')));
 $('goalSettings').addEventListener('click', () => openSettings($('goalSettings')));
@@ -2176,6 +2327,7 @@ bindChartGestures();
 renderWeek();
 refreshDerived();
 showTab('home', true);
+pushWidgetState();
 </script>
 </body>
 </html>

@@ -10,8 +10,8 @@ android {
         applicationId = "com.rafi.movementplan"
         minSdk = 26
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.0.4"
+        versionCode = 6
+        versionName = "1.0.5"
     }
 
     // minSdk 26 disables JAR v1 by default. Email clients and some sideload
@@ -60,6 +60,7 @@ kotlin {
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)

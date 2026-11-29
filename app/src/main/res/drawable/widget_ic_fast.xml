@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="@dimen/widget_glyph"
+    android:height="@dimen/widget_glyph"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Circle cx="12" cy="13" r="7". Vector drawables have no circle element. -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M19,13 a7,7 0 1,1 -14,0 a7,7 0 1,1 14,0"
+        android:strokeColor="@color/widget_glyph_idle"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.9" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M12 9.5V13l2.5 1.8"
+        android:strokeColor="@color/widget_glyph_idle"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.9" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M10 3h4"
+        android:strokeColor="@color/widget_glyph_idle"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.9" />
+</vector>
