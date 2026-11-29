@@ -5,16 +5,19 @@ import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 
 class TodayWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         MidnightAlarm.schedule(context)
-        val state = WidgetStateStore.load(context)
+        val state = try {
+            WidgetStateStore.load(context)
+        } catch (failure: Exception) {
+            Log.e(TAG, "Could not read the widget snapshot", failure)
+            return
+        }
         for (id in ids) {
-            manager.updateAppWidget(
-                id,
-                TodayWidgetRenderer.views(context, state, manager.getAppWidgetOptions(id)),
-            )
+            updateOne(context, manager, id, state, manager.getAppWidgetOptions(id))
         }
     }
 
@@ -25,10 +28,13 @@ class TodayWidgetProvider : AppWidgetProvider() {
         newOptions: Bundle,
     ) {
         MidnightAlarm.schedule(context)
-        manager.updateAppWidget(
-            id,
-            TodayWidgetRenderer.views(context, WidgetStateStore.load(context), newOptions),
-        )
+        val state = try {
+            WidgetStateStore.load(context)
+        } catch (failure: Exception) {
+            Log.e(TAG, "Could not read the widget snapshot", failure)
+            return
+        }
+        updateOne(context, manager, id, state, newOptions)
     }
 
     override fun onEnabled(context: Context) {
@@ -54,5 +60,23 @@ class TodayWidgetProvider : AppWidgetProvider() {
                 TodayWidgetRenderer.refresh(context)
             }
         }
+    }
+
+    private fun updateOne(
+        context: Context,
+        manager: AppWidgetManager,
+        id: Int,
+        state: TodaySnapshot,
+        options: Bundle,
+    ) {
+        try {
+            manager.safeUpdateAppWidget(id, TodayWidgetRenderer.views(context, state, options))
+        } catch (failure: Exception) {
+            Log.e(TAG, "Widget update failed for id=$id", failure)
+        }
+    }
+
+    companion object {
+        private const val TAG = "TodayWidget"
     }
 }

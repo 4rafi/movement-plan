@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="@dimen/widget_circle"
+    android:height="@dimen/widget_circle"
+    android:viewportWidth="44"
+    android:viewportHeight="44">
+    <!-- Picker colour when drawn untinted. setColorFilter overrides at runtime. -->
+    <path
+        android:fillColor="@color/widget_done"
+        android:pathData="M22,0C34.15,0 44,9.85 44,22C44,34.15 34.15,44 22,44C9.85,44 0,34.15 0,22C0,9.85 9.85,0 22,0Z" />
+</vector>

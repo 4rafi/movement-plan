@@ -3,7 +3,7 @@
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_card_bg"
+    android:background="@drawable/widget_card_bg_light"
     android:baselineAligned="false"
     android:gravity="center"
     android:orientation="horizontal"
@@ -29,7 +29,7 @@
                 android:contentDescription="@string/widget_log"
                 android:importantForAccessibility="no"
                 android:scaleType="fitCenter"
-                android:src="@drawable/widget_ring_empty" />
+                android:src="@drawable/widget_ring_dashed" />
 
             <ImageView
                 android:id="@+id/icon_log"
@@ -75,7 +75,7 @@
                 android:contentDescription="@string/widget_fast"
                 android:importantForAccessibility="no"
                 android:scaleType="fitCenter"
-                android:src="@drawable/widget_ring_empty" />
+                android:src="@drawable/widget_ring_dashed" />
 
             <ImageView
                 android:id="@+id/icon_fast"
@@ -121,7 +121,7 @@
                 android:contentDescription="@string/widget_train"
                 android:importantForAccessibility="no"
                 android:scaleType="fitCenter"
-                android:src="@drawable/widget_ring_empty" />
+                android:src="@drawable/widget_ring_dashed" />
 
             <ImageView
                 android:id="@+id/icon_train"
@@ -167,7 +167,7 @@
                 android:contentDescription="@string/widget_walk_placeholder"
                 android:importantForAccessibility="no"
                 android:scaleType="fitCenter"
-                android:src="@drawable/widget_ring_empty" />
+                android:src="@drawable/widget_ring_dashed" />
 
             <ImageView
                 android:id="@+id/icon_walk"

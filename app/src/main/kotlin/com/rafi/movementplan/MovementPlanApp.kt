@@ -13,6 +13,7 @@ class MovementPlanApp : Application() {
     private val clockChangeReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             // TIME_SET and DATE_CHANGED are not delivered to a manifest receiver on API 26+.
+            // CONFIGURATION_CHANGED redraws the widget when light and dark swap.
             MidnightAlarm.schedule(context)
             TodayWidgetRenderer.refresh(context)
         }
@@ -27,6 +28,7 @@ class MovementPlanApp : Application() {
                 addAction(Intent.ACTION_TIME_CHANGED)
                 addAction(Intent.ACTION_TIMEZONE_CHANGED)
                 addAction(Intent.ACTION_DATE_CHANGED)
+                addAction(Intent.ACTION_CONFIGURATION_CHANGED)
             },
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )

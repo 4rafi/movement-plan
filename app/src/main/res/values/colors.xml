@@ -12,4 +12,5 @@
     <color name="widget_ring_empty">#D6D0C6</color>
     <color name="widget_done">#0F766E</color>
     <color name="widget_fast_done">#D97706</color>
+    <color name="widget_fast_label">#B45309</color>
 </resources>

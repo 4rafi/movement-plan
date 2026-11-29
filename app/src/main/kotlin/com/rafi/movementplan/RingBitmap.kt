@@ -9,16 +9,23 @@ import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.RectF
 
-internal fun widgetThemedContext(context: Context): Context {
-    val systemNight = Resources.getSystem().configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+/** System night mode. Pre-API 31 widgets use this one decision for every part of the card. */
+internal fun systemNightMode(): Boolean {
+    val mode = Resources.getSystem().configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+    return mode == Configuration.UI_MODE_NIGHT_YES
+}
+
+/** A context locked to light or dark so colour lookups cannot follow a different configuration. */
+internal fun widgetPaletteContext(context: Context, night: Boolean): Context {
     val config = Configuration(context.resources.configuration)
-    config.uiMode = (config.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or systemNight
+    val mode = if (night) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
+    config.uiMode = (config.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or mode
     return context.createConfigurationContext(config)
 }
 
 /**
- * RemoteViews cannot draw a dashed ring or an arbitrary arc, so each circle is a bitmap.
- * A full fraction is a solid disc. Anything less is a dashed track plus a solid arc from 12 o'clock.
+ * Only the Walk progress arc is a bitmap. Log, Fast, and Train use tinted vectors.
+ * Drawn at the ring's native pixel size so an xxxhdpi arc stays sharp.
  */
 internal object RingBitmap {
     fun create(context: Context, fraction: Float, fillColor: Int, trackColor: Int): Bitmap {
