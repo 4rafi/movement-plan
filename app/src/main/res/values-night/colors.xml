@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Today widget, dark. The app UI itself stays on the Daylight palette. -->
+    <color name="widget_card_bg">#2A2420</color>
+    <color name="widget_label">#F4F1EB</color>
+    <color name="widget_ring_empty">#4A4540</color>
+    <color name="widget_done">#2DD4BF</color>
+    <color name="widget_fast_done">#F59E0B</color>
+</resources>

@@ -1,8 +1,14 @@
 package com.rafi.movementplan
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ApplicationInfo
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.ViewGroup
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -13,8 +19,10 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.addCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import org.json.JSONObject
 import kotlin.math.roundToInt
 
 class MainActivity : AppCompatActivity() {
@@ -24,6 +32,17 @@ class MainActivity : AppCompatActivity() {
     private var insetRight = 0
     private var insetBottom = 0
     private var insetLeft = 0
+    private val midnightHandler = Handler(Looper.getMainLooper())
+    private val midnightTick = Runnable {
+        refreshWidgetDay()
+        scheduleMidnightTick()
+    }
+    private val timeChangeReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            scheduleMidnightTick()
+            refreshWidgetDay()
+        }
+    }
 
     private fun publishInsets() {
         if (!pageReady || !::webView.isInitialized) return
@@ -65,8 +84,15 @@ class MainActivity : AppCompatActivity() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
                 pageReady = true
-                view?.evaluateJavascript(BACK_STACK_SCRIPT, null)
+                val section = consumeSection()
+                val open = if (section == null) {
+                    ""
+                } else {
+                    "window.__movementOpenSection&&window.__movementOpenSection(${JSONObject.quote(section)});"
+                }
+                view?.evaluateJavascript(BACK_STACK_SCRIPT + open, null)
                 publishInsets()
+                refreshWidgetDay()
             }
 
             override fun shouldOverrideUrlLoading(
@@ -94,6 +120,7 @@ class MainActivity : AppCompatActivity() {
             @Suppress("DEPRECATION")
             webView.settings.forceDark = WebSettings.FORCE_DARK_OFF
         }
+        webView.addJavascriptInterface(WidgetBridge(applicationContext), JS_BRIDGE)
         val restored = savedInstanceState?.let { webView.restoreState(it) } != null
         if (!restored) {
             webView.loadUrl(ASSET_URL)
@@ -114,6 +141,27 @@ class MainActivity : AppCompatActivity() {
         super.onSaveInstanceState(outState)
     }
 
+    override fun onStart() {
+        super.onStart()
+        ContextCompat.registerReceiver(
+            this,
+            timeChangeReceiver,
+            IntentFilter().apply {
+                addAction(Intent.ACTION_TIME_CHANGED)
+                addAction(Intent.ACTION_TIMEZONE_CHANGED)
+            },
+            ContextCompat.RECEIVER_EXPORTED,
+        )
+        scheduleMidnightTick()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (!pageReady) return
+        openSection(consumeSection())
+    }
+
     override fun onPause() {
         webView.onPause()
         super.onPause()
@@ -122,6 +170,43 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         webView.onResume()
+        refreshWidgetDay()
+    }
+
+    override fun onStop() {
+        midnightHandler.removeCallbacks(midnightTick)
+        unregisterReceiver(timeChangeReceiver)
+        super.onStop()
+    }
+
+    private fun scheduleMidnightTick() {
+        midnightHandler.removeCallbacks(midnightTick)
+        val delay = MidnightAlarm.nextTriggerMillis() - System.currentTimeMillis()
+        midnightHandler.postDelayed(midnightTick, delay.coerceAtLeast(1_000L))
+    }
+
+    private fun refreshWidgetDay() {
+        if (!pageReady || !::webView.isInitialized) return
+        webView.evaluateJavascript(
+            "window.__movementRefreshDay&&window.__movementRefreshDay()",
+            null,
+        )
+    }
+
+    private fun openSection(section: String?) {
+        if (section.isNullOrEmpty() || !pageReady || !::webView.isInitialized) return
+        webView.evaluateJavascript(
+            "window.__movementOpenSection&&window.__movementOpenSection(${JSONObject.quote(section)})",
+            null,
+        )
+    }
+
+    private fun consumeSection(): String? {
+        val section = intent?.getStringExtra(EXTRA_SECTION) ?: return null
+        intent?.removeExtra(EXTRA_SECTION)
+        return section.takeIf {
+            it == SECTION_LOG || it == SECTION_FAST || it == SECTION_TRAIN || it == SECTION_WALK
+        }
     }
 
     override fun onDestroy() {
@@ -133,6 +218,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
+        const val EXTRA_SECTION = "com.rafi.movementplan.extra.SECTION"
+        const val SECTION_LOG = "log"
+        const val SECTION_FAST = "fast"
+        const val SECTION_TRAIN = "train"
+        const val SECTION_WALK = "walk"
+
+        private const val JS_BRIDGE = "MovementPlan"
         private const val SCRIM = 0xFFF4F1EB.toInt()
         private const val ASSET_URL = "file:///android_asset/movement_plan.html"
         private const val BACK_STACK_SCRIPT = """

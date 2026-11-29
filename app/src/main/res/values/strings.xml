@@ -1,4 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Movement Plan</string>
+    <string name="widget_name">Today</string>
+    <string name="widget_description">Today\'s log, fast, train, and walking minutes</string>
+    <string name="widget_log">Log</string>
+    <string name="widget_fast">Fast</string>
+    <string name="widget_train">Train</string>
+    <string name="widget_walk_placeholder">0/150 min</string>
+    <string name="widget_cd_log_done">Log, done</string>
+    <string name="widget_cd_log_not">Log, not done</string>
+    <string name="widget_cd_fast_done">Fast, done</string>
+    <string name="widget_cd_fast_not">Fast, not done</string>
+    <string name="widget_cd_train_done">Train, done</string>
+    <string name="widget_cd_train_not">Train, not done</string>
+    <string name="widget_cd_walk">Walk, %1$d of %2$d minutes</string>
 </resources>

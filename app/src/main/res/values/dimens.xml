@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Today widget. Swap these to restyle the 4×1 card. -->
+    <dimen name="widget_min_width">320dp</dimen>
+    <dimen name="widget_min_height">80dp</dimen>
+    <dimen name="widget_min_resize_width">250dp</dimen>
+    <dimen name="widget_max_resize_width">480dp</dimen>
+    <dimen name="widget_max_resize_height">160dp</dimen>
+    <dimen name="widget_card_radius">24dp</dimen>
+    <dimen name="widget_circle">44dp</dimen>
+    <dimen name="widget_ring_stroke">2.5dp</dimen>
+    <dimen name="widget_dash_on">4dp</dimen>
+    <dimen name="widget_dash_gap">3.5dp</dimen>
+    <dimen name="widget_label_size">11.5sp</dimen>
+    <dimen name="widget_label_gap">2dp</dimen>
+    <dimen name="widget_padding_h">4dp</dimen>
+    <dimen name="widget_padding_v">6dp</dimen>
+</resources>

@@ -4,4 +4,10 @@
     <color name="accent">#0F766E</color>
     <color name="accent_blue">#0F766E</color>
     <color name="ic_launcher_background">#0F766E</color>
+    <!-- Today widget, light. Night values are in values-night. -->
+    <color name="widget_card_bg">#F4F1EB</color>
+    <color name="widget_label">#44403C</color>
+    <color name="widget_ring_empty">#D6D0C6</color>
+    <color name="widget_done">#0F766E</color>
+    <color name="widget_fast_done">#D97706</color>
 </resources>
