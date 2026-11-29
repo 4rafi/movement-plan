@@ -5,10 +5,16 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.Bundle
 import android.widget.RemoteViews
+import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
+
+internal const val WIDGET_CARD_LIGHT = 0xFFF4F1EB.toInt()
+internal const val WIDGET_CARD_DARK = 0xFF1F1C19.toInt()
 
 internal fun walkLabel(walked: Int, target: Int, compact: Boolean): String {
     return if (compact) "$walked/$target" else "$walked/$target min"
@@ -34,16 +40,155 @@ internal object TodayWidgetRenderer {
     }
 
     fun views(context: Context, state: TodaySnapshot, options: Bundle? = null): RemoteViews {
-        val light = render(context, state, options, night = false)
-        val dark = render(context, state, options, night = true)
-        // API 31+ hosts pick the set that matches the launcher, so the card and rings stay together.
+        // RemoteViews(RemoteViews, RemoteViews) is landscape/portrait, not light/dark.
+        // API 31+ uses one layout whose colours follow the launcher's night mode.
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            RemoteViews(light, dark)
+            renderNightAware(context, state, options)
         } else if (systemNightMode()) {
-            dark
+            render(context, state, options, night = true)
         } else {
-            light
+            render(context, state, options, night = false)
         }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.S)
+    private fun renderNightAware(
+        context: Context,
+        state: TodaySnapshot,
+        options: Bundle?,
+    ): RemoteViews {
+        val day = palette(context, night = false)
+        val night = palette(context, night = true)
+        val views = RemoteViews(context.packageName, R.layout.widget_today)
+        views.setInt(R.id.widget_root, "setBackgroundResource", R.drawable.widget_card_tint)
+        views.setColorStateList(
+            R.id.widget_root,
+            "setBackgroundTintList",
+            ColorStateList.valueOf(WIDGET_CARD_LIGHT),
+            ColorStateList.valueOf(WIDGET_CARD_DARK),
+        )
+        bindNightAware(
+            views,
+            ringId = R.id.ring_log,
+            iconId = R.id.icon_log,
+            labelId = R.id.label_log,
+            dayFraction = if (state.logDone) 1f else 0f,
+            nightFraction = if (state.logDone) 1f else 0f,
+            dayFill = day.done,
+            nightFill = night.done,
+            dayTrack = day.track,
+            nightTrack = night.track,
+            dayLabel = if (state.logDone) day.done else day.labelIdle,
+            nightLabel = if (state.logDone) night.done else night.labelIdle,
+            dayGlyph = if (state.logDone) day.glyphOn else day.glyphIdle,
+            nightGlyph = if (state.logDone) night.glyphOn else night.glyphIdle,
+            dayMetrics = day.metrics,
+            nightMetrics = night.metrics,
+        )
+        bindNightAware(
+            views,
+            ringId = R.id.ring_fast,
+            iconId = R.id.icon_fast,
+            labelId = R.id.label_fast,
+            dayFraction = if (state.fastDone) 1f else 0f,
+            nightFraction = if (state.fastDone) 1f else 0f,
+            dayFill = day.fastFill,
+            nightFill = night.fastFill,
+            dayTrack = day.track,
+            nightTrack = night.track,
+            dayLabel = if (state.fastDone) day.fastLabel else day.labelIdle,
+            nightLabel = if (state.fastDone) night.fastLabel else night.labelIdle,
+            dayGlyph = if (state.fastDone) day.glyphOn else day.glyphIdle,
+            nightGlyph = if (state.fastDone) night.glyphOn else night.glyphIdle,
+            dayMetrics = day.metrics,
+            nightMetrics = night.metrics,
+        )
+        bindNightAware(
+            views,
+            ringId = R.id.ring_train,
+            iconId = R.id.icon_train,
+            labelId = R.id.label_train,
+            dayFraction = if (state.trainDone) 1f else 0f,
+            nightFraction = if (state.trainDone) 1f else 0f,
+            dayFill = day.done,
+            nightFill = night.done,
+            dayTrack = day.track,
+            nightTrack = night.track,
+            dayLabel = if (state.trainDone) day.done else day.labelIdle,
+            nightLabel = if (state.trainDone) night.done else night.labelIdle,
+            dayGlyph = if (state.trainDone) day.glyphOn else day.glyphIdle,
+            nightGlyph = if (state.trainDone) night.glyphOn else night.glyphIdle,
+            dayMetrics = day.metrics,
+            nightMetrics = night.metrics,
+        )
+        val target = state.walkTargetMin.coerceAtLeast(1)
+        val walked = state.walkMin.coerceAtLeast(0)
+        val fraction = if (walked >= target) 1f else walked.toFloat() / target.toFloat()
+        val dayWalkGlyph = when {
+            fraction >= 1f -> day.glyphOn
+            fraction > 0f -> day.done
+            else -> day.glyphIdle
+        }
+        val nightWalkGlyph = when {
+            fraction >= 1f -> night.glyphOn
+            fraction > 0f -> night.done
+            else -> night.glyphIdle
+        }
+        bindNightAware(
+            views,
+            ringId = R.id.ring_walk,
+            iconId = R.id.icon_walk,
+            labelId = R.id.label_walk,
+            dayFraction = fraction,
+            nightFraction = fraction,
+            dayFill = day.done,
+            nightFill = night.done,
+            dayTrack = day.track,
+            nightTrack = night.track,
+            dayLabel = if (fraction >= 1f) day.done else day.labelIdle,
+            nightLabel = if (fraction >= 1f) night.done else night.labelIdle,
+            dayGlyph = dayWalkGlyph,
+            nightGlyph = nightWalkGlyph,
+            dayMetrics = day.metrics,
+            nightMetrics = night.metrics,
+        )
+        views.setTextViewText(
+            R.id.label_walk,
+            walkLabel(walked, target, compactWalkLabel(context, options)),
+        )
+        describeAndOpen(views, context, state, walked, target)
+        return views
+    }
+
+    @RequiresApi(Build.VERSION_CODES.S)
+    private fun bindNightAware(
+        views: RemoteViews,
+        ringId: Int,
+        iconId: Int,
+        labelId: Int,
+        dayFraction: Float,
+        nightFraction: Float,
+        dayFill: Int,
+        nightFill: Int,
+        dayTrack: Int,
+        nightTrack: Int,
+        dayLabel: Int,
+        nightLabel: Int,
+        dayGlyph: Int,
+        nightGlyph: Int,
+        dayMetrics: Context,
+        nightMetrics: Context,
+    ) {
+        val dayRing = RingBitmap.create(dayMetrics, dayFraction, dayFill, dayTrack)
+        val nightRing = RingBitmap.create(nightMetrics, nightFraction, nightFill, nightTrack)
+        views.setIcon(
+            ringId,
+            "setImageIcon",
+            Icon.createWithBitmap(dayRing),
+            Icon.createWithBitmap(nightRing),
+        )
+        views.setColorInt(iconId, "setColorFilter", dayGlyph, nightGlyph)
+        views.setColorInt(labelId, "setTextColor", dayLabel, nightLabel)
     }
 
     private fun render(
@@ -116,6 +261,17 @@ internal object TodayWidgetRenderer {
             R.id.label_walk,
             walkLabel(walked, target, compactWalkLabel(context, options)),
         )
+        describeAndOpen(views, context, state, walked, target)
+        return views
+    }
+
+    private fun describeAndOpen(
+        views: RemoteViews,
+        context: Context,
+        state: TodaySnapshot,
+        walked: Int,
+        target: Int,
+    ) {
         views.setContentDescription(
             R.id.slot_log,
             context.getString(if (state.logDone) R.string.widget_cd_log_done else R.string.widget_cd_log_not),
@@ -136,7 +292,6 @@ internal object TodayWidgetRenderer {
         views.setOnClickPendingIntent(R.id.slot_fast, open(context, MainActivity.SECTION_FAST, 12))
         views.setOnClickPendingIntent(R.id.slot_train, open(context, MainActivity.SECTION_TRAIN, 13))
         views.setOnClickPendingIntent(R.id.slot_walk, open(context, MainActivity.SECTION_WALK, 14))
-        return views
     }
 
     private data class Palette(
