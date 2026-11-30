@@ -13,19 +13,20 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - uses: android-actions/setup-android@v3
-      - name: Install SDK packages
-        run: |
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager "platforms;android-37.1" "platforms;android-36" "build-tools;37.0.0"
+      # v3 still installs the removed "tools" package and fails. v4 installs platform-tools only,
+      # plus the packages listed here.
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platforms;android-37.1 platforms;android-36 build-tools;37.0.0 platform-tools
       - name: Unit tests and signed debug APK
         run: ./gradlew testDebugUnitTest assembleDebug
       - name: Check the signing certificate
         run: |
           APK=$(find app/build/outputs/apk/debug -name 'MovementPlan-debug.apk' | head -1)
-          BT=$(ls "$ANDROID_SDK_ROOT/build-tools" | sort | tail -1)
-          AAPT="$ANDROID_SDK_ROOT/build-tools/$BT/aapt"
-          SIGNER="$ANDROID_SDK_ROOT/build-tools/$BT/apksigner"
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          BT=$(ls "$SDK/build-tools" | sort | tail -1)
+          AAPT="$SDK/build-tools/$BT/aapt"
+          SIGNER="$SDK/build-tools/$BT/apksigner"
           DIGEST=$("$SIGNER" verify --print-certs "$APK" | sed -n 's/.*SHA-256 digest: //p' | head -1)
           echo "SHA-256 $DIGEST"
           test "$DIGEST" = "c434ea5a6cb4fd936236eca5e33e4e676e223e1a1e1c21984809bc577abd3ba8"
