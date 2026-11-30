@@ -1,19 +1,13 @@
-package com.rafi.movementplan
+package com.rafi.movementplan.widget
 
 import android.content.Context
 import android.content.res.Configuration
-import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.RectF
-
-/** System night mode. Pre-API 31 widgets use this one decision for every part of the card. */
-internal fun systemNightMode(): Boolean {
-    val mode = Resources.getSystem().configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
-    return mode == Configuration.UI_MODE_NIGHT_YES
-}
+import com.rafi.movementplan.R
 
 /** A context locked to light or dark so colour lookups cannot follow a different configuration. */
 internal fun widgetPaletteContext(context: Context, night: Boolean): Context {
@@ -25,11 +19,13 @@ internal fun widgetPaletteContext(context: Context, night: Boolean): Context {
 
 /**
  * Only the Walk progress arc is a bitmap. Log, Fast, and Train use tinted vectors.
- * Drawn at the ring's native pixel size so an xxxhdpi arc stays sharp.
+ * Capped at 132 px so an xxxhdpi slot cannot grow the binder payload.
  */
 internal object RingBitmap {
+    private const val MAX_PX = 132
+
     fun create(context: Context, fraction: Float, fillColor: Int, trackColor: Int): Bitmap {
-        val size = context.resources.getDimensionPixelSize(R.dimen.widget_circle).coerceAtLeast(1)
+        val size = context.resources.getDimensionPixelSize(R.dimen.widget_circle).coerceIn(1, MAX_PX)
         val stroke = context.resources.getDimension(R.dimen.widget_ring_stroke)
         val dashOn = context.resources.getDimension(R.dimen.widget_dash_on)
         val dashGap = context.resources.getDimension(R.dimen.widget_dash_gap)

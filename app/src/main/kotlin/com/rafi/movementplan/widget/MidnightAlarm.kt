@@ -1,4 +1,4 @@
-package com.rafi.movementplan
+package com.rafi.movementplan.widget
 
 import android.app.AlarmManager
 import android.app.PendingIntent
@@ -7,7 +7,7 @@ import android.content.Intent
 import android.os.Build
 import java.util.Calendar
 
-/** Fires just after local midnight so yesterday's snapshot drops off the widget. */
+/** Fires just after local midnight so yesterday's rings drop off the widget. */
 internal object MidnightAlarm {
     const val ACTION = "com.rafi.movementplan.action.MIDNIGHT_REFRESH"
     private const val REQUEST = 42
@@ -28,7 +28,7 @@ internal object MidnightAlarm {
             } else {
                 alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, trigger, pending)
             }
-        } catch (denied: SecurityException) {
+        } catch (_: SecurityException) {
             alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, trigger, pending)
         }
     }
@@ -51,7 +51,7 @@ internal object MidnightAlarm {
     }
 
     private fun pending(context: Context): PendingIntent {
-        val intent = Intent(context, TodayWidgetProvider::class.java).setAction(ACTION)
+        val intent = Intent(context, TodayWidgetReceiver::class.java).setAction(ACTION)
         return PendingIntent.getBroadcast(
             context,
             REQUEST,

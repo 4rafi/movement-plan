@@ -1,6 +1,5 @@
-package com.rafi.movementplan
+package com.rafi.movementplan.widget
 
-import android.content.Context
 import android.content.res.Configuration
 import android.graphics.PorterDuffColorFilter
 import android.os.Parcel
@@ -8,6 +7,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.RemoteViews
 import android.widget.TextView
+import com.rafi.movementplan.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -22,7 +22,7 @@ import org.robolectric.annotation.Config
  * first argument would show whenever the phone is sideways, even in night mode.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [36])
 class WidgetNightModeTest {
     private val snapshot = TodaySnapshot(
         date = "2026-11-29",
