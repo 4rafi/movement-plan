@@ -57,6 +57,8 @@ import com.rafi.movementplan.ui.theme.Ink
 import com.rafi.movementplan.ui.theme.Secondary
 import com.rafi.movementplan.ui.theme.Teal
 import com.rafi.movementplan.ui.theme.TealTint
+import com.rafi.movementplan.ui.theme.TextOnCard
+import com.rafi.movementplan.ui.theme.TextOnCream
 import com.rafi.movementplan.ui.theme.Tertiary
 import com.rafi.movementplan.ui.theme.UpNeutral
 import com.rafi.movementplan.ui.theme.WarningBg
@@ -154,13 +156,13 @@ fun SetupScreen(onContinue: (heightCm: Double, weightKg: Double?, walkTarget: In
                 placeholder = { Text("Optional") },
                 singleLine = true,
             )
-            Text("Optional · skip if you don't have a scale handy", color = Tertiary, fontFamily = FigtreeFamily, fontSize = 12.sp)
+            Text("Optional · skip if you don't have a scale handy", color = TextOnCard, fontFamily = FigtreeFamily, fontSize = 12.sp)
             Spacer(Modifier.height(12.dp))
             Text("Weekly walk target", fontFamily = FigtreeFamily, fontWeight = FontWeight.SemiBold, color = Ink)
             OutlinedTextField(walk, { walk = it.filter { ch -> ch.isDigit() } }, modifier = Modifier.fillMaxWidth(), suffix = { Text("min") }, singleLine = true)
             Text(
                 "Steps up by 15 min after two weeks on target, up to 150.",
-                color = Tertiary,
+                color = TextOnCard,
                 fontFamily = FigtreeFamily,
                 fontSize = 12.sp,
             )
@@ -203,7 +205,7 @@ fun TodayScreen(model: TodayModel, onGear: () -> Unit, onRing: (RingKey) -> Unit
             modifier = Modifier.padding(top = 4.dp, bottom = 4.dp),
         )
         if (model.bodyLine != null) {
-            Text(model.bodyLine, color = Tertiary, fontFamily = FigtreeFamily, fontSize = 12.sp)
+            Text(model.bodyLine, color = TextOnCream, fontFamily = FigtreeFamily, fontSize = 12.sp)
         }
         Spacer(Modifier.height(12.dp))
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -399,7 +401,7 @@ fun TrackScreen(model: TrackModel, range: ChartRange, onRange: (ChartRange) -> U
         }
         Text("Recent entries", fontFamily = FrauncesFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.padding(top = 16.dp, bottom = 8.dp))
         if (model.entries.isEmpty()) {
-            Text("Nothing logged yet. The graph starts with your first weigh-in.", color = Secondary, fontFamily = FigtreeFamily)
+            Text("Nothing logged yet. The graph starts with your first weigh-in.", color = TextOnCream, fontFamily = FigtreeFamily)
         }
         model.entries.forEach { entry ->
             DayCard(Modifier.padding(bottom = 8.dp)) {
@@ -447,7 +449,7 @@ fun PlanScreen(model: PlanModel, onSelect: (LocalDate) -> Unit, onGear: () -> Un
                                         .clip(CircleShape)
                                         .border(1.5.dp, Teal, CircleShape),
                                 )
-                                DayKind.Rest -> Text("rest", color = Tertiary, fontSize = 9.sp, fontFamily = FigtreeFamily)
+                                DayKind.Rest -> Text("rest", color = TextOnCard, fontSize = 9.sp, fontFamily = FigtreeFamily)
                             }
                         }
                     }
@@ -552,7 +554,8 @@ fun SettingsScreen(settings: SettingsEntity, error: String?, onBack: () -> Unit,
                     Text("Theme", fontFamily = FigtreeFamily, fontWeight = FontWeight.Bold)
                     Text("Dark mode comes in a later version", color = Secondary, fontFamily = FigtreeFamily, fontSize = 13.sp)
                 }
-                Text("Light ›", color = Tertiary, fontFamily = FigtreeFamily)
+                Text("Light", color = TextOnCard, fontFamily = FigtreeFamily)
+                Text(" ›", color = Tertiary, fontFamily = FigtreeFamily)
             }
         }
         Kicker("Data")
@@ -620,8 +623,8 @@ private fun SettingsRow(title: String, value: String, onClick: () -> Unit) {
 @Composable
 private fun DisabledRow(title: String, subtitle: String) {
     Column(Modifier.padding(vertical = 10.dp)) {
-        Text(title, color = Tertiary, fontFamily = FigtreeFamily, fontWeight = FontWeight.Bold)
-        Text(subtitle, color = Tertiary, fontFamily = FigtreeFamily, fontSize = 13.sp)
+        Text(title, color = TextOnCard, fontFamily = FigtreeFamily, fontWeight = FontWeight.Bold)
+        Text(subtitle, color = TextOnCard, fontFamily = FigtreeFamily, fontSize = 13.sp)
     }
 }
 

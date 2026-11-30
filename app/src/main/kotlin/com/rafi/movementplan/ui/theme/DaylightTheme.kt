@@ -15,8 +15,17 @@ import com.rafi.movementplan.R
 
 val Cream = Color(0xFFF4F1EB)
 val Ink = Color(0xFF1C1917)
-val Secondary = Color(0xFF78716C)
+
+/** Readable muted text on a white card. */
+val TextOnCard = Color(0xFF78716C)
+
+/** Readable muted text on the cream background. Darker, because cream is not white. */
+val TextOnCream = Color(0xFF57534E)
+
+/** Chevrons, idle icons, and a zero-streak flame. Not for words. */
 val Tertiary = Color(0xFFA8A29E)
+
+val Secondary = TextOnCard
 val Teal = Color(0xFF0F766E)
 val TealTint = Color(0xFFE6F1EF)
 val Amber = Color(0xFFD97706)
@@ -26,7 +35,7 @@ val RingTrack = Color(0xFFE7E2D9)
 val Dashed = Color(0xFFD6D0C6)
 val WarningBg = Color(0xFFFFF8EC)
 val Divider = Color(0xFFF0ECE5)
-val UpNeutral = Color(0xFF57534E)
+val UpNeutral = TextOnCream
 val Pill = Color(0xFFDDEEEB)
 val Inactive = Color(0xFF8A837C)
 val MannequinBody = Color(0xFFD6D0C6)

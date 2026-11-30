@@ -53,6 +53,7 @@ import com.rafi.movementplan.ui.theme.Secondary
 import com.rafi.movementplan.ui.theme.SegmentTrack
 import com.rafi.movementplan.ui.theme.Teal
 import com.rafi.movementplan.ui.theme.TealTint
+import com.rafi.movementplan.ui.theme.TextOnCard
 import com.rafi.movementplan.ui.theme.Tertiary
 import android.graphics.Paint as AndroidPaint
 
@@ -350,7 +351,7 @@ fun Mannequin(modifier: Modifier = Modifier) {
 fun WeightChart(points: List<Pair<Long, Double>>, goal: Double?, goalLabel: String?) {
     if (points.isEmpty()) {
         Box(Modifier.fillMaxWidth().height(180.dp), contentAlignment = Alignment.Center) {
-            Text("No weights logged yet", color = Secondary, fontFamily = FigtreeFamily)
+            Text("No weights logged yet", color = TextOnCard, fontFamily = FigtreeFamily)
         }
         return
     }
@@ -429,7 +430,7 @@ fun StepBar(target: Int) {
                         .clip(CircleShape)
                         .background(if (on) Teal else RingTrack),
                 )
-                Text(step.toString(), color = if (on) Teal else Tertiary, fontFamily = FigtreeFamily, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
+                Text(step.toString(), color = if (on) Teal else TextOnCard, fontFamily = FigtreeFamily, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
             }
         }
     }
