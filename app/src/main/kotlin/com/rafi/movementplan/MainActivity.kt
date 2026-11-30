@@ -50,41 +50,13 @@ class MainActivity : ComponentActivity() {
                 MovementApp(vm)
             }
         }
-        maybeSeed(intent)
-        maybePreview(intent)
         openSection(intent)
-    }
-
-    private fun maybePreview(source: Intent?) {
-        if (!BuildConfig.DEBUG || source?.getBooleanExtra(EXTRA_WIDGET_PREVIEW, false) != true) return
-        source.removeExtra(EXTRA_WIDGET_PREVIEW)
-        fun attempt(left: Int) {
-            val vm = viewModel
-            if (vm != null) vm.showWidgetPreview = true
-            else if (left > 0) handler.postDelayed({ attempt(left - 1) }, 50)
-        }
-        attempt(40)
-    }
-
-    private fun maybeSeed(source: Intent?) {
-        if (!BuildConfig.DEBUG || source?.getBooleanExtra(EXTRA_SEED_DEMO, false) != true) return
-        source.removeExtra(EXTRA_SEED_DEMO)
-        fun attempt(left: Int) {
-            val vm = viewModel
-            if (vm != null) {
-                vm.seedExample()
-            } else if (left > 0) {
-                handler.postDelayed({ attempt(left - 1) }, 50)
-            }
-        }
-        attempt(40)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         openSection(intent)
-        maybeSeed(intent)
     }
 
     override fun onStart() {
@@ -129,8 +101,6 @@ class MainActivity : ComponentActivity() {
         const val SECTION_FAST = "fast"
         const val SECTION_TRAIN = "train"
         const val SECTION_WALK = "walk"
-        const val EXTRA_SEED_DEMO = "com.rafi.movementplan.extra.SEED_DEMO"
-        const val EXTRA_WIDGET_PREVIEW = "com.rafi.movementplan.extra.WIDGET_PREVIEW"
 
         private fun factory(repository: com.rafi.movementplan.data.repo.MovementRepository) =
             object : ViewModelProvider.Factory {

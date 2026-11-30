@@ -22,13 +22,25 @@ internal fun widgetPaletteContext(context: Context, night: Boolean): Context {
  * Capped at 132 px so an xxxhdpi slot cannot grow the binder payload.
  */
 internal object RingBitmap {
-    private const val MAX_PX = 132
+    internal const val MAX_PX = 132
+
+    /**
+     * Bitmap edge in px, and the factor to apply to stroke and dash.
+     * Above [MAX_PX] the bitmap is capped and the stroke shrinks by the same
+     * ratio, so the ImageView's scale-up matches the native stroke from aa701f7.
+     */
+    internal fun cappedSize(nativePx: Int): Pair<Int, Float> {
+        val native = nativePx.coerceAtLeast(1)
+        val size = native.coerceAtMost(MAX_PX)
+        return size to (size.toFloat() / native.toFloat())
+    }
 
     fun create(context: Context, fraction: Float, fillColor: Int, trackColor: Int): Bitmap {
-        val size = context.resources.getDimensionPixelSize(R.dimen.widget_circle).coerceIn(1, MAX_PX)
-        val stroke = context.resources.getDimension(R.dimen.widget_ring_stroke)
-        val dashOn = context.resources.getDimension(R.dimen.widget_dash_on)
-        val dashGap = context.resources.getDimension(R.dimen.widget_dash_gap)
+        val native = context.resources.getDimensionPixelSize(R.dimen.widget_circle).coerceAtLeast(1)
+        val (size, scale) = cappedSize(native)
+        val stroke = context.resources.getDimension(R.dimen.widget_ring_stroke) * scale
+        val dashOn = context.resources.getDimension(R.dimen.widget_dash_on) * scale
+        val dashGap = context.resources.getDimension(R.dimen.widget_dash_gap) * scale
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         bitmap.density = context.resources.displayMetrics.densityDpi
         val canvas = Canvas(bitmap)

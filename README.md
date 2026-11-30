@@ -21,17 +21,9 @@ The 4×1 Today widget is the v1 card (Log, Fast, Train, Walk), hosted by Glance 
 ## Build
 
 ```bash
-./gradlew assembleDebug testDebugUnitTest
+./gradlew testDebugUnitTest assembleRelease
 ```
 
-The debug APK is signed with the committed keystore `keystore/debug.keystore` (alias `androiddebugkey`, store and key password `android`) using JAR v1 plus APK Signature Scheme v2 and v3. Release uses the same key and is not minified. Output: `app/build/outputs/apk/debug/MovementPlan-debug.apk`.
+Release is minified with R8 and resource shrinking, and signed with the committed keystore `keystore/debug.keystore` (alias `androiddebugkey`, store and key password `android`) using JAR v1 plus APK Signature Scheme v2 and v3. Debug uses the same key and is not minified. Output: `app/build/outputs/apk/release/MovementPlan-release.apk`.
 
-JDK 21. The first launch clears leftover v1 WebView data and the `movement_plan_widget` snapshot once. It does not import the v1 weight log.
-
-A debug launch can load the Layout 1 example numbers for screenshots:
-
-```bash
-adb shell am start -n com.rafi.movementplan/.MainActivity --ez com.rafi.movementplan.extra.SEED_DEMO true
-```
-
-That extra is ignored on release builds and is not part of normal use.
+JDK 21. The first launch deletes leftover v1 WebView files and the `movement_plan_widget` snapshot once, without starting a WebView. It does not import the v1 weight log. The Today widget provider class is still `com.rafi.movementplan.TodayWidgetProvider`, so an update keeps a widget that is already on the home screen.

@@ -57,7 +57,6 @@ class MovementViewModel(
     var selectedDay by mutableStateOf(Dates.today(zone))
     var expandedId by mutableStateOf<String?>(null)
     var formError by mutableStateOf<String?>(null)
-    var showWidgetPreview by mutableStateOf(false)
 
     init {
         onClockChanged()
@@ -191,9 +190,5 @@ class MovementViewModel(
             segment = Schedule.segmentFor(clock.value)
             selectedDay = clock.value
         }
-    }
-
-    fun seedExample() {
-        viewModelScope.launch { repository.seedExample(clock.value) }
     }
 }

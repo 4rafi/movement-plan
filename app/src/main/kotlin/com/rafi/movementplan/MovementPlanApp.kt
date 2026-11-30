@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.res.Configuration
+import android.util.Log
 import androidx.core.content.ContextCompat
 import com.rafi.movementplan.app.AppContainer
 import androidx.glance.appwidget.updateAll
@@ -20,15 +21,21 @@ class MovementPlanApp : Application() {
     private val clockChangeReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             // TIME_SET and DATE_CHANGED are not delivered to a manifest receiver.
-            MidnightAlarm.schedule(context)
-            val pending = goAsync()
-            container.scope.launch {
-                try {
-                    container.repository.prepare()
-                    TodayWidget().updateAll(context)
-                } finally {
-                    pending.finish()
+            try {
+                MidnightAlarm.schedule(context)
+                val pending = goAsync()
+                container.scope.launch {
+                    try {
+                        container.repository.prepare()
+                        TodayWidget().updateAll(context)
+                    } catch (failure: Exception) {
+                        Log.e(TAG, "Clock change refresh failed", failure)
+                    } finally {
+                        pending.finish()
+                    }
                 }
+            } catch (failure: Exception) {
+                Log.e(TAG, "Clock change receiver failed", failure)
             }
         }
     }
@@ -56,10 +63,22 @@ class MovementPlanApp : Application() {
 
             override fun onLowMemory() = Unit
         })
-        MidnightAlarm.schedule(this)
-        container.scope.launch {
-            container.repository.prepare()
-            runCatching { TodayWidget().updateAll(this@MovementPlanApp) }
+        try {
+            MidnightAlarm.schedule(this)
+        } catch (failure: Exception) {
+            Log.e(TAG, "Could not schedule the midnight refresh", failure)
         }
+        container.scope.launch {
+            try {
+                container.repository.prepare()
+                TodayWidget().updateAll(this@MovementPlanApp)
+            } catch (failure: Exception) {
+                Log.e(TAG, "Startup prepare failed", failure)
+            }
+        }
+    }
+
+    private companion object {
+        const val TAG = "MovementPlan"
     }
 }

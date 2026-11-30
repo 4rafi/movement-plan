@@ -1,34 +1,41 @@
 package com.rafi.movementplan.data.legacy
 
 import android.content.Context
-import android.webkit.CookieManager
-import android.webkit.WebStorage
 import java.io.File
 
 /**
- * One-shot wipe of the v1 WebView store and widget snapshot.
- * The values are not read. v2 starts empty on purpose.
+ * One-shot wipe of leftover v1 WebView files and the widget snapshot.
+ * Deletes the files directly. It does not start WebView, and it does not read the data.
  */
 object LegacyDataCleaner {
     const val WIDGET_PREFS = "movement_plan_widget"
 
     fun clear(context: Context) {
-        runCatching { WebStorage.getInstance().deleteAllData() }
-        runCatching {
-            CookieManager.getInstance().removeAllCookies(null)
-            CookieManager.getInstance().flush()
-        }
-        context.getSharedPreferences(WIDGET_PREFS, Context.MODE_PRIVATE)
-            .edit()
-            .clear()
-            .commit()
         val root = context.dataDir
-        listOf("app_webview", "app_webview_cache").forEach { name ->
-            runCatching { File(root, name).deleteRecursively() }
+        root.listFiles()?.forEach { child ->
+            if (child.name.contains("webview", ignoreCase = true)) {
+                child.deleteRecursively()
+            }
+        }
+        listOf(
+            "app_webview",
+            "app_webview_cache",
+            "cache/WebView",
+            "shared_prefs/$WIDGET_PREFS.xml",
+            "shared_prefs/WebViewChromiumPrefs.xml",
+            "databases/webview.db",
+            "databases/webviewCache.db",
+        ).forEach { relative ->
+            File(root, relative).deleteRecursively()
         }
         context.cacheDir.listFiles()?.forEach { child ->
             if (child.name.contains("webview", ignoreCase = true)) {
-                runCatching { child.deleteRecursively() }
+                child.deleteRecursively()
+            }
+        }
+        context.codeCacheDir.listFiles()?.forEach { child ->
+            if (child.name.contains("webview", ignoreCase = true)) {
+                child.deleteRecursively()
             }
         }
     }

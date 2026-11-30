@@ -51,7 +51,7 @@ internal object MidnightAlarm {
     }
 
     private fun pending(context: Context): PendingIntent {
-        val intent = Intent(context, TodayWidgetReceiver::class.java).setAction(ACTION)
+        val intent = Intent(context, com.rafi.movementplan.TodayWidgetProvider::class.java).setAction(ACTION)
         return PendingIntent.getBroadcast(
             context,
             REQUEST,

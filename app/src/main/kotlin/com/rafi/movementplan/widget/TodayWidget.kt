@@ -1,35 +1,52 @@
 package com.rafi.movementplan.widget
 
+import android.appwidget.AppWidgetManager
 import android.content.Context
-import android.content.Intent
+import android.os.Bundle
 import android.util.Log
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
-import androidx.glance.appwidget.GlanceAppWidget
-import androidx.glance.appwidget.GlanceAppWidgetReceiver
-import androidx.glance.appwidget.provideContent
+import androidx.glance.LocalContext
+import androidx.glance.LocalSize
 import androidx.glance.appwidget.AndroidRemoteViews
+import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.SizeMode
+import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.updateAll
 import com.rafi.movementplan.MovementPlanApp
 import com.rafi.movementplan.data.repo.WidgetRefresh
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 
 /**
  * Glance shell around the v1 card. The RemoteViews carry both light and dark
  * colours, so the launcher can swap modes without another process round trip.
+ *
+ * The snapshot is read inside [provideContent]. Glance reuses that composition
+ * on [updateAll], so a value captured before the lambda would stay stale.
  */
 class TodayWidget : GlanceAppWidget() {
+    override val sizeMode: SizeMode = SizeMode.Exact
+
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val snapshot = load(context)
         provideContent {
+            val size = LocalSize.current
+            val options = Bundle().apply {
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, size.width.value.toInt())
+            }
+            val snapshot = loadFresh(LocalContext.current)
             AndroidRemoteViews(
-                remoteViews = TodayWidgetRenderer.views(context, snapshot, null),
+                remoteViews = TodayWidgetRenderer.views(context, snapshot, options),
                 modifier = GlanceModifier,
             )
         }
     }
 
     companion object {
+        /** Reads Room on every composition, including a Glance update. */
+        internal fun loadFresh(context: Context): TodaySnapshot =
+            runBlocking(Dispatchers.IO) { load(context) }
+
         suspend fun load(context: Context): TodaySnapshot {
             val app = context.applicationContext as MovementPlanApp
             return runCatching { app.container.repository.todaySnapshot() }
@@ -40,53 +57,6 @@ class TodayWidget : GlanceAppWidget() {
         }
 
         private const val TAG = "TodayWidget"
-    }
-}
-
-class TodayWidgetReceiver : GlanceAppWidgetReceiver() {
-    override val glanceAppWidget: GlanceAppWidget = TodayWidget()
-
-    override fun onEnabled(context: Context) {
-        super.onEnabled(context)
-        MidnightAlarm.schedule(context)
-    }
-
-    override fun onDisabled(context: Context) {
-        MidnightAlarm.cancel(context)
-        super.onDisabled(context)
-    }
-
-    override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action in REFRESH_ACTIONS) {
-            MidnightAlarm.schedule(context)
-            val pending = goAsync()
-            val app = context.applicationContext as MovementPlanApp
-            app.container.scope.launch {
-                try {
-                    app.container.repository.prepare()
-                    glanceAppWidget.updateAll(context)
-                } catch (failure: Exception) {
-                    Log.e(TAG, "Widget refresh failed", failure)
-                } finally {
-                    pending.finish()
-                }
-            }
-            return
-        }
-        super.onReceive(context, intent)
-    }
-
-    companion object {
-        private const val TAG = "TodayWidget"
-        private val REFRESH_ACTIONS = setOf(
-            MidnightAlarm.ACTION,
-            Intent.ACTION_BOOT_COMPLETED,
-            Intent.ACTION_MY_PACKAGE_REPLACED,
-            Intent.ACTION_USER_UNLOCKED,
-            Intent.ACTION_TIME_CHANGED,
-            Intent.ACTION_TIMEZONE_CHANGED,
-            Intent.ACTION_DATE_CHANGED,
-        )
     }
 }
 

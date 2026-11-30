@@ -26,10 +26,6 @@ fun MovementApp(vm: MovementViewModel) {
         Box(Modifier.fillMaxSize().background(Cream))
         return
     }
-    if (vm.showWidgetPreview) {
-        WidgetPreview(store, today)
-        return
-    }
     if (!store.settings.setupComplete) {
         SetupScreen { height, weight, target, units ->
             vm.completeSetup(height, weight, target, units)

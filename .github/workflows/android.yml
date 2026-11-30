@@ -5,7 +5,7 @@ on:
   pull_request:
 
 jobs:
-  debug:
+  release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,11 +18,11 @@ jobs:
       - uses: android-actions/setup-android@v4
         with:
           packages: platforms;android-37.1 platforms;android-36 build-tools;37.0.0 platform-tools
-      - name: Unit tests and signed debug APK
-        run: ./gradlew testDebugUnitTest assembleDebug
+      - name: Unit tests and signed release APK
+        run: ./gradlew testDebugUnitTest assembleRelease
       - name: Check the signing certificate
         run: |
-          APK=$(find app/build/outputs/apk/debug -name 'MovementPlan-debug.apk' | head -1)
+          APK=$(find app/build/outputs/apk/release -name 'MovementPlan-release.apk' | head -1)
           SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
           BT=$(ls "$SDK/build-tools" | sort | tail -1)
           AAPT="$SDK/build-tools/$BT/aapt"
@@ -30,11 +30,18 @@ jobs:
           DIGEST=$("$SIGNER" verify --print-certs "$APK" | sed -n 's/.*SHA-256 digest: //p' | head -1)
           echo "SHA-256 $DIGEST"
           test "$DIGEST" = "c434ea5a6cb4fd936236eca5e33e4e676e223e1a1e1c21984809bc577abd3ba8"
-          NAME=$("$AAPT" dump badging "$APK" | sed -n "s/package: name='\([^']*\)'.*/\1/p")
-          echo "applicationId $NAME"
+          BADGING=$("$AAPT" dump badging "$APK")
+          echo "$BADGING" | head -5
+          NAME=$(echo "$BADGING" | sed -n "s/package: name='\([^']*\)'.*/\1/p")
           test "$NAME" = "com.rafi.movementplan"
+          echo "$BADGING" | grep -q "versionCode='8'"
+          echo "$BADGING" | grep -q "versionName='2.0.0'"
+          if grep -a -q "SEED_DEMO\|WIDGET_PREVIEW" "$APK"; then
+            echo "Seed or widget-preview extra leaked into the release APK"
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         with:
-          name: MovementPlan-debug
-          path: app/build/outputs/apk/debug/MovementPlan-debug.apk
+          name: MovementPlan-release
+          path: app/build/outputs/apk/release/MovementPlan-release.apk
           if-no-files-found: error
