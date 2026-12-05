@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -30,6 +31,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -37,6 +39,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.rafi.movementplan.R
 import com.rafi.movementplan.domain.walk.WalkRamp
 import com.rafi.movementplan.ui.theme.Amber
 import com.rafi.movementplan.ui.theme.Cream
@@ -186,14 +189,12 @@ fun Flame(count: Int, accent: Accent) {
         else -> Teal
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Canvas(Modifier.size(14.dp)) {
-            val path = Path().apply {
-                moveTo(size.width / 2f, size.height)
-                cubicTo(size.width * 0.05f, size.height * 0.65f, size.width * 0.15f, size.height * 0.35f, size.width / 2f, 0f)
-                cubicTo(size.width * 0.85f, size.height * 0.35f, size.width * 0.95f, size.height * 0.65f, size.width / 2f, size.height)
-            }
-            drawPath(path, color)
-        }
+        Icon(
+            painter = painterResource(R.drawable.ic_streak_flame),
+            contentDescription = null,
+            tint = color,
+            modifier = Modifier.size(16.dp),
+        )
         Text(
             count.toString(),
             color = color,

@@ -1,11 +1,16 @@
 package com.rafi.movementplan.ui
 
 import android.graphics.Bitmap
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.rafi.movementplan.data.db.SettingsEntity
+import com.rafi.movementplan.ui.theme.Cream
 import com.rafi.movementplan.ui.theme.DaylightTheme
 import org.junit.Rule
 import org.junit.Test
@@ -27,9 +32,11 @@ class UiScreenshotTest {
     val compose = createComposeRule()
 
     @Test
+    @Config(qualifiers = "w411dp-h900dp-xhdpi")
     fun todayShowsAFlameOnEachRing() {
         compose.setContent {
             DaylightTheme {
+                Box(Modifier.fillMaxSize().background(Cream)) {
                 TodayScreen(
                     model = TodayModel(
                         eyebrow = "Tuesday, 1 Dec",
@@ -48,6 +55,7 @@ class UiScreenshotTest {
                     onRing = {},
                     onPlay = {},
                 )
+                }
             }
         }
         write("today-streaks.png", compose.onRoot().captureToImage().asAndroidBitmap())
