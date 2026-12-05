@@ -106,4 +106,7 @@ interface PlanDao {
 
     @Query("DELETE FROM plan_items WHERE id = :id")
     suspend fun delete(id: String)
+
+    @Query("DELETE FROM plan_items")
+    suspend fun clear()
 }

@@ -1,7 +1,9 @@
 package com.rafi.movementplan.domain
 
 import com.rafi.movementplan.domain.date.Dates
+import com.rafi.movementplan.domain.streak.Streaks
 import com.rafi.movementplan.domain.units.Units
+import com.rafi.movementplan.domain.walk.WalkRamp
 import com.rafi.movementplan.widget.TodaySnapshot
 import com.rafi.movementplan.widget.walkLabel
 import com.rafi.movementplan.widget.weekStartFromIso
@@ -87,6 +89,71 @@ class DomainRulesTest {
     }
 
     @Test
+    fun streakEndsTodayIfDoneOtherwiseYesterday() {
+        val logged = setOf("2026-11-28", "2026-11-29", "2026-11-30")
+        assertEquals(3, Streaks.dayStreak(logged, "2026-11-30"))
+        assertEquals(3, Streaks.dayStreak(logged, "2026-12-01"))
+        assertEquals(1, Streaks.dayStreak(setOf("2026-11-28", "2026-11-30"), "2026-11-30"))
+        assertEquals(0, Streaks.dayStreak(setOf("2026-11-28"), "2026-11-30"))
+        assertEquals(0, Streaks.dayStreak(emptySet(), "2026-11-30"))
+    }
+
+    @Test
+    fun midnightInJakartaStartsANewDayAndAMondayWeek() {
+        val jakarta = ZoneId.of("Asia/Jakarta")
+        val before = Instant.parse("2026-11-29T16:59:00Z")
+        val after = Instant.parse("2026-11-29T17:00:15Z")
+        val yesterday = Dates.iso(Dates.localDate(before, jakarta))
+        val today = Dates.iso(Dates.localDate(after, jakarta))
+        assertEquals("2026-11-29", yesterday)
+        assertEquals("2026-11-30", today)
+        assertEquals(LocalDate.parse("2026-11-30"), Dates.weekStart(Dates.parse(today)))
+        assertEquals(1, Streaks.dayStreak(setOf(yesterday), today))
+        assertEquals(2, Streaks.dayStreak(setOf(yesterday, today), today))
+    }
+
+    @Test
+    fun walkStreakUsesEachWeeksStoredTarget() {
+        val weeks = listOf(
+            Streaks.WalkWeek("2026-11-09", 90, 90),
+            Streaks.WalkWeek("2026-11-16", 40, 90),
+            Streaks.WalkWeek("2026-11-23", 100, 90),
+            Streaks.WalkWeek("2026-11-30", 20, 105),
+        )
+        assertEquals(1, Streaks.walkStreak(weeks, "2026-11-30"))
+        assertEquals(2, Streaks.walkStreak(weeks.map {
+            if (it.weekStart == "2026-11-30") it.copy(minutes = 105) else it
+        }, "2026-11-30"))
+        assertEquals(0, Streaks.walkStreak(weeks.filter { it.weekStart != "2026-11-23" }, "2026-11-30"))
+    }
+
+    @Test
+    fun walkRampStepsAfterTwoWeeksAndNeverDecreases() {
+        val met = week("2026-11-09", 90, 90)
+        val met2 = week("2026-11-16", 90, 100)
+        val miss = week("2026-11-23", 90, 40)
+        assertEquals(90, WalkRamp.nextTarget(90, true, listOf(met)))
+        assertEquals(105, WalkRamp.nextTarget(90, true, listOf(met, met2)))
+        assertEquals(90, WalkRamp.nextTarget(90, true, listOf(met, miss)))
+        assertEquals(120, WalkRamp.nextTarget(105, true, listOf(week("2026-11-23", 105, 105), week("2026-11-30", 105, 110))))
+        assertEquals(150, WalkRamp.nextTarget(150, true, listOf(week("2026-11-09", 150, 160), week("2026-11-16", 150, 150))))
+        assertEquals(150, WalkRamp.nextTarget(140, true, listOf(week("2026-11-09", 140, 140), week("2026-11-16", 140, 150))))
+        assertEquals(105, WalkRamp.nextTarget(105, true, listOf(miss, miss)))
+        assertEquals(90, WalkRamp.nextTarget(90, false, listOf(met, met2)))
+        assertEquals(120, WalkRamp.nextTarget(120, true, listOf(met, met2)))
+        assertEquals(115, WalkRamp.nextTarget(100, true, listOf(week("2026-11-09", 100, 100), week("2026-11-16", 100, 100))))
+    }
+
+    @Test
+    fun stepChipAndCopyFollowTheCurrentTarget() {
+        assertEquals(1, WalkRamp.stepWeekIndex(0))
+        assertEquals(2, WalkRamp.stepWeekIndex(1))
+        assertTrue(WalkRamp.nextStepText(90, true).contains("105"))
+        assertTrue(WalkRamp.nextStepText(150, true).contains("top"))
+        assertTrue(WalkRamp.nextStepText(90, false).contains("off"))
+    }
+
+    @Test
     fun unitsRoundTripAndBmiStayMetric() {
         val kg = 72.4
         val lb = Units.kgToLb(kg)
@@ -105,6 +172,9 @@ class DomainRulesTest {
         assertEquals("72.4", Units.formatWeightValue(kg, Units.METRIC))
         assertEquals("\u22123.6", Units.formatSignedWeight(-3.6, Units.METRIC))
     }
+
+    private fun week(start: String, target: Int, minutes: Int) =
+        WalkRamp.CompletedWeek(start, target, minutes)
 
     private fun snapshot(date: String, weekStart: String, walkMin: Int) = TodaySnapshot(
         date = date,

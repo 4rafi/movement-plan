@@ -10,6 +10,8 @@ import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.LocalSize
 import androidx.glance.appwidget.AndroidRemoteViews
+import androidx.glance.layout.Box
+import androidx.glance.layout.fillMaxSize
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.provideContent
@@ -42,16 +44,19 @@ class TodayWidget : GlanceAppWidget() {
             val size = LocalSize.current
             val options = Bundle().apply {
                 putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, size.width.value.toInt())
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, size.height.value.toInt())
             }
             val snapshot by today.collectAsState(initial)
             val shown = snapshot.forToday(
                 Dates.iso(Dates.today()),
                 Dates.iso(Dates.weekStart(Dates.today())),
             )
-            AndroidRemoteViews(
-                remoteViews = TodayWidgetRenderer.views(context, shown, options),
-                modifier = GlanceModifier,
-            )
+            Box(modifier = GlanceModifier.fillMaxSize()) {
+                AndroidRemoteViews(
+                    remoteViews = TodayWidgetRenderer.views(context, shown, options),
+                    modifier = GlanceModifier.fillMaxSize(),
+                )
+            }
         }
     }
 

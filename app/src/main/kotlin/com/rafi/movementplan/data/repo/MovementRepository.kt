@@ -1,6 +1,9 @@
 package com.rafi.movementplan.data.repo
 
 import android.content.Context
+import android.net.Uri
+import com.rafi.movementplan.data.backup.BackupCodec
+import com.rafi.movementplan.data.backup.BackupDocument
 import com.rafi.movementplan.data.db.AppDatabase
 import com.rafi.movementplan.data.db.DailyRecordEntity
 import com.rafi.movementplan.data.db.PlanItemEntity
@@ -12,6 +15,7 @@ import com.rafi.movementplan.data.legacy.LegacyDataCleaner
 import com.rafi.movementplan.data.seed.PlanSeedLoader
 import com.rafi.movementplan.data.seed.SessionTemplate
 import com.rafi.movementplan.domain.date.Dates
+import com.rafi.movementplan.domain.walk.WalkRamp
 import com.rafi.movementplan.widget.TodaySnapshot
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,9 +23,12 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import androidx.room.withTransaction
 import java.time.Instant
 import java.time.LocalDate
+import java.time.OffsetDateTime
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 data class StoreState(
     val ready: Boolean,
@@ -202,6 +209,8 @@ class MovementRepository(
 
     suspend fun setGoal(kg: Double?) = mutate { it.copy(goalWeightKg = kg) }
 
+    suspend fun setAutoStepUp(enabled: Boolean) = mutate { it.copy(autoStepUp = enabled) }
+
     suspend fun setWalkTarget(
         minutes: Int,
         today: LocalDate = deviceToday(),
@@ -315,7 +324,86 @@ class MovementRepository(
         val settings = ensureSettings()
         val week = Dates.iso(Dates.weekStart(today))
         if (db.weekTargets().get(week) != null) return
-        val target = settings.weeklyWalkTargetMin.coerceAtLeast(1)
-        db.weekTargets().upsert(WeeklyWalkTargetEntity(week, target))
+        val history = completedWeeksBefore(week)
+        val next = WalkRamp.nextTarget(
+            currentTarget = settings.weeklyWalkTargetMin,
+            autoStepUp = settings.autoStepUp,
+            completedOldestFirst = history,
+        )
+        if (next != settings.weeklyWalkTargetMin) {
+            db.settings().upsert(settings.copy(weeklyWalkTargetMin = next))
+        }
+        db.weekTargets().upsert(WeeklyWalkTargetEntity(week, next))
+    }
+
+    private suspend fun completedWeeksBefore(weekStart: String): List<WalkRamp.CompletedWeek> {
+        return db.weekTargets().all()
+            .filter { it.weekStart < weekStart }
+            .map { row ->
+                val end = Dates.iso(Dates.parse(row.weekStart).plusDays(7))
+                WalkRamp.CompletedWeek(
+                    weekStart = row.weekStart,
+                    targetMin = row.targetMin,
+                    minutes = db.walks().minutesBetween(row.weekStart, end),
+                )
+            }
+    }
+
+    suspend fun backupDocument(now: Instant = clock()): BackupDocument {
+        ensureSettings()
+        return BackupDocument(
+            exportedAt = OffsetDateTime.ofInstant(now, zone).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME),
+            settings = db.settings().get() ?: SettingsEntity(),
+            dailyRecords = db.dailies().all(),
+            weightEntries = db.weights().all(),
+            walkSessions = db.walks().all(),
+            planItems = db.plan().all(),
+            weeklyWalkTargets = db.weekTargets().all(),
+        )
+    }
+
+    /** Writes a validated backup, then records the time only after the file is stored. */
+    suspend fun exportTo(uri: Uri, now: Instant = clock()) {
+        val json = BackupCodec.encode(backupDocument(now))
+        BackupCodec.decode(json)
+        val stream = context.contentResolver.openOutputStream(uri)
+            ?: error("Could not open the backup file")
+        stream.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+        recordBackup(now)
+    }
+
+    fun readBackup(uri: Uri): BackupDocument {
+        val text = context.contentResolver.openInputStream(uri)?.use { stream ->
+            stream.readBytes().toString(Charsets.UTF_8)
+        } ?: throw com.rafi.movementplan.data.backup.BackupFormatException("Could not read the file")
+        return BackupCodec.decode(text)
+    }
+
+    suspend fun restore(document: BackupDocument) {
+        BackupCodec.decode(BackupCodec.encode(document))
+        db.withTransaction {
+            db.weights().clear()
+            db.walks().clear()
+            db.dailies().clear()
+            db.weekTargets().clear()
+            db.plan().clear()
+            db.settings().upsert(document.settings.copy(id = 1))
+            document.dailyRecords.forEach { db.dailies().upsert(it) }
+            document.weightEntries.forEach { db.weights().insert(it.copy()) }
+            document.walkSessions.forEach { db.walks().insert(it.copy()) }
+            document.weeklyWalkTargets.forEach { db.weekTargets().upsert(it) }
+            db.plan().upsertAll(document.planItems)
+            val sqlite = db.openHelper.writableDatabase
+            listOf("weight_entries", "walk_sessions").forEach { table ->
+                sqlite.execSQL("DELETE FROM sqlite_sequence WHERE name = '$table'")
+                sqlite.execSQL(
+                    "INSERT INTO sqlite_sequence(name, seq) SELECT '$table', IFNULL(MAX(id), 0) FROM $table",
+                )
+            }
+        }
+    }
+
+    private suspend fun recordBackup(at: Instant) = mutate {
+        it.copy(lastBackupEpochMs = at.toEpochMilli())
     }
 }

@@ -24,6 +24,8 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -43,6 +45,7 @@ import androidx.compose.ui.unit.sp
 import com.rafi.movementplan.data.db.SettingsEntity
 import com.rafi.movementplan.domain.date.Dates
 import com.rafi.movementplan.domain.units.Units
+import com.rafi.movementplan.domain.walk.WalkRamp
 import com.rafi.movementplan.ui.theme.Amber
 import com.rafi.movementplan.ui.theme.AmberText
 import com.rafi.movementplan.ui.theme.AmberTint
@@ -94,7 +97,7 @@ fun SetupScreen(onContinue: (heightCm: Double, weightKg: Double?, walkTarget: In
             error = "Weight looks off. Skip it, or enter a real number."
             return
         }
-        val target = walk.toIntOrNull() ?: 90
+        val target = walk.toIntOrNull() ?: WalkRamp.START_MIN
         onContinue(cm, kg, target.coerceIn(1, 600), units)
     }
     Column(
@@ -158,7 +161,7 @@ fun SetupScreen(onContinue: (heightCm: Double, weightKg: Double?, walkTarget: In
             Text("Weekly walk target", fontFamily = FigtreeFamily, fontWeight = FontWeight.SemiBold, color = Ink)
             OutlinedTextField(walk, { walk = it.filter { ch -> ch.isDigit() } }, modifier = Modifier.fillMaxWidth(), suffix = { Text("min") }, singleLine = true)
             Text(
-                "You can change this any time in Settings.",
+                "Steps up by 15 min after two weeks on target, up to 150.",
                 color = TextOnCard,
                 fontFamily = FigtreeFamily,
                 fontSize = 12.sp,
@@ -247,7 +250,10 @@ private fun RingCard(model: RingModel, modifier: Modifier, onClick: () -> Unit) 
         else -> Teal
     }
     DayCard(modifier.height(178.dp).clickable(onClick = onClick)) {
-        RingFace(model)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            RingFace(model)
+            Flame(model.streak, model.accent)
+        }
         Spacer(Modifier.height(10.dp))
         Text(model.title, color = nameColor, fontFamily = FrauncesFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp)
         Text(model.status, color = Secondary, fontFamily = FigtreeFamily, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
@@ -454,16 +460,23 @@ fun PlanScreen(model: PlanModel, onSelect: (LocalDate) -> Unit, onGear: () -> Un
         }
         Spacer(Modifier.height(12.dp))
         DayCard {
-            Text("Walk target", color = Secondary, fontFamily = FigtreeFamily, fontSize = 13.sp)
-            Text("${model.target}", fontFamily = FrauncesFamily, fontWeight = FontWeight.Bold, fontSize = 30.sp)
-            Text("min / week", color = Secondary, fontFamily = FigtreeFamily)
-            Text(
-                "${model.walkMin} min this week",
-                color = Secondary,
-                fontFamily = FigtreeFamily,
-                fontSize = 13.sp,
-                modifier = Modifier.padding(top = 8.dp),
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Walk target", color = Secondary, fontFamily = FigtreeFamily, fontSize = 13.sp)
+                    Text("${model.target}", fontFamily = FrauncesFamily, fontWeight = FontWeight.Bold, fontSize = 30.sp)
+                    Text("min / week", color = Secondary, fontFamily = FigtreeFamily)
+                }
+                Text(
+                    "Week ${model.stepIndex} of 2",
+                    color = Teal,
+                    fontFamily = FigtreeFamily,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(TealTint).padding(horizontal = 10.dp, vertical = 6.dp),
+                )
+            }
+            Spacer(Modifier.height(10.dp))
+            StepBar(model.target)
+            Text(model.stepText, color = Secondary, fontFamily = FigtreeFamily, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
         }
         Spacer(Modifier.height(12.dp))
         Column(
@@ -493,7 +506,19 @@ fun PlanScreen(model: PlanModel, onSelect: (LocalDate) -> Unit, onGear: () -> Un
 }
 
 @Composable
-fun SettingsScreen(settings: SettingsEntity, error: String?, onBack: () -> Unit, onUnits: (String) -> Unit, onHeight: (Double) -> Unit, onGoal: (Double?) -> Unit, onTarget: (Int) -> Unit) {
+fun SettingsScreen(
+    settings: SettingsEntity,
+    error: String?,
+    backupLabel: String,
+    onBack: () -> Unit,
+    onUnits: (String) -> Unit,
+    onHeight: (Double) -> Unit,
+    onGoal: (Double?) -> Unit,
+    onTarget: (Int) -> Unit,
+    onAuto: (Boolean) -> Unit,
+    onBackup: () -> Unit,
+    onRestore: () -> Unit,
+) {
     var editor by remember { mutableStateOf<String?>(null) }
     Column(
         Modifier
@@ -522,6 +547,17 @@ fun SettingsScreen(settings: SettingsEntity, error: String?, onBack: () -> Unit,
         Kicker("Goals")
         DayCard {
             SettingsRow("Walk target", "${settings.weeklyWalkTargetMin} min") { editor = "walk" }
+            Text("Steps up toward 150", color = Secondary, fontFamily = FigtreeFamily, fontSize = 13.sp)
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text("Auto step-up", fontFamily = FigtreeFamily, fontWeight = FontWeight.Bold)
+                }
+                Switch(
+                    checked = settings.autoStepUp,
+                    onCheckedChange = onAuto,
+                    colors = SwitchDefaults.colors(checkedTrackColor = Teal, checkedThumbColor = Color.White),
+                )
+            }
         }
         Kicker("Look")
         DayCard {
@@ -536,9 +572,15 @@ fun SettingsScreen(settings: SettingsEntity, error: String?, onBack: () -> Unit,
         }
         Kicker("Data")
         DayCard {
-            DisabledRow("Back up to a file", "Coming in v2.1")
-            Box(Modifier.fillMaxWidth().height(1.dp).background(Divider).padding(vertical = 4.dp))
-            DisabledRow("Restore from a file", "Coming in v2.1")
+            Column(Modifier.fillMaxWidth().clickable(onClick = onBackup).padding(vertical = 10.dp)) {
+                Text("Back up to file", fontFamily = FigtreeFamily, fontWeight = FontWeight.Bold)
+                Text(backupLabel, color = TextOnCard, fontFamily = FigtreeFamily, fontSize = 13.sp)
+            }
+            Box(Modifier.fillMaxWidth().height(1.dp).background(Divider))
+            Column(Modifier.fillMaxWidth().clickable(onClick = onRestore).padding(vertical = 10.dp)) {
+                Text("Restore from file", fontFamily = FigtreeFamily, fontWeight = FontWeight.Bold)
+                Text("Replaces everything in the app", color = TextOnCard, fontFamily = FigtreeFamily, fontSize = 13.sp)
+            }
         }
         if (error != null) Text(error, color = AmberText, modifier = Modifier.padding(top = 8.dp))
         Spacer(Modifier.height(24.dp))
@@ -593,14 +635,6 @@ private fun SettingsRow(title: String, value: String, onClick: () -> Unit) {
         Text(title, Modifier.weight(1f), fontFamily = FigtreeFamily, fontWeight = FontWeight.Bold)
         Text(value, color = Secondary, fontFamily = FigtreeFamily)
         Text(" ›", color = Tertiary)
-    }
-}
-
-@Composable
-private fun DisabledRow(title: String, subtitle: String) {
-    Column(Modifier.padding(vertical = 10.dp)) {
-        Text(title, color = TextOnCard, fontFamily = FigtreeFamily, fontWeight = FontWeight.Bold)
-        Text(subtitle, color = TextOnCard, fontFamily = FigtreeFamily, fontSize = 13.sp)
     }
 }
 
