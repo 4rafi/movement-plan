@@ -1,26 +1,29 @@
 # Movement Plan
 
-Android app for the treadmill, strength, and digestion planner. The UI is `app/src/main/assets/movement_plan.html`, shown in a WebView (`com.rafi.movementplan`).
+Rafi's personal Android app for the daily loop: log weight, mark a fast, train, and walk. v2.0.0 is a native app (Kotlin, Jetpack Compose, Room, Glance). It installs over v1.0.6 in place and starts with an empty log.
 
-- minSdk 26
-- targetSdk 36
-- compileSdk 37
-- versionName 1.0.6 (versionCode 7)
+- `applicationId` `com.rafi.movementplan`
+- `minSdk` / `targetSdk` 36 (Android 16)
+- `compileSdk` 37.1
+- `versionName` 2.0.0 (`versionCode` 8)
+- English only. Fully offline. No account.
 
-Daylight UI with Home, Train, Track, and Plan. Settings stores height (default 179 cm) and an optional goal weight on the device. The weight log stays on the device and starts empty. Until the first entry, Home shows 135 kg at 179 cm (BMI 42.1). Goal lines stay hidden until a goal is set.
+## Screens
 
-A 4×1 Today widget shows Log, Fast, Train, and Walk. Walk minutes are the same figure as the Weekly walking target card: each ticked walk day counts 30 minutes, capped at 90. Colors and sizes live in `res/values/dimens.xml`, `res/values/colors.xml`, and `res/values-night/colors.xml`.
+Four tabs: Today, Train, Track, and Plan. Settings opens from the gear. The first launch asks for height, an optional weight, and a weekly walk target.
 
-The page keeps the weight log and settings where they already are (`movementPlan.weights.v1`, `movementPlan.settings.v1`). The weekly checklist is `movementPlan.checklist.v1` (`weekStart` is the Monday of the local week, `days` are weekday numbers). Fasted today is `movementPlan.fast.v1` (`date`, `on`). On load and whenever those widget inputs change, the page calls `MovementPlan.updateToday(json)` with `date`, `logDone`, `fastDone`, `trainDone`, `walkMin`, and `walkTargetMin`. The host stores that snapshot and redraws the widget. A snapshot from another local date is shown as not done.
+Weight and height are stored in metric. The units setting only changes what you see. The walk target is a fixed setting, 90 minutes unless you change it during setup or in Settings. Each week stores a snapshot of that target. Streaks and the automatic walk ramp wait until v2.1. Backup to a file is shown but stays off until v2.1.
+
+## Widget
+
+The 4×1 Today widget is the v1 card (Log, Fast, Train, Walk), hosted by Glance so it still follows the phone's light and dark mode. Walk shows `{minutes}/{target} min`. Tapping a ring opens Track, Today, Train, or Plan. The widget reads Room, not the old WebView snapshot.
 
 ## Build
 
-Open the project in Android Studio, or from this directory:
-
 ```bash
-./gradlew assembleDebug
+./gradlew testDebugUnitTest assembleRelease
 ```
 
-The debug APK is signed with the committed project keystore `keystore/debug.keystore` (alias `androiddebugkey`, store and key password `android`) using JAR v1 plus APK Signature Scheme v2 and v3, so a copy that has been emailed or downloaded still installs. Debug builds use that file instead of `~/.android/debug.keystore`.
+Release is minified with R8 and resource shrinking, and signed with the committed keystore `keystore/debug.keystore` (alias `androiddebugkey`, store and key password `android`) using JAR v1 plus APK Signature Scheme v2 and v3. Debug uses the same key and is not minified. Output: `app/build/outputs/apk/release/MovementPlan-release.apk`.
 
-Output: `app/build/outputs/apk/debug/app-debug.apk`
+JDK 21. The first launch deletes leftover v1 WebView files and the `movement_plan_widget` snapshot once, without starting a WebView. It does not import the v1 weight log. The Today widget provider class is still `com.rafi.movementplan.TodayWidgetProvider`, so an update keeps a widget that is already on the home screen.

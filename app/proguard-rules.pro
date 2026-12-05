@@ -1,7 +1,17 @@
-# Debug builds are not minified. Keep this file so the release build type
-# can reference the default optimize rules plus project rules.
+# Manifest components. The widget class name must stay exact so an update
+# from v1.0.6 does not drop a widget that is already on the home screen.
+-keep class com.rafi.movementplan.TodayWidgetProvider { <init>(); }
+-keep class com.rafi.movementplan.MainActivity { <init>(); }
+-keep class com.rafi.movementplan.MovementPlanApp { <init>(); }
 
-# The WebView calls this by name.
--keepclassmembers class com.rafi.movementplan.WidgetBridge {
-    @android.webkit.JavascriptInterface <methods>;
+-keep class com.rafi.movementplan.widget.TodayWidget { <init>(); }
+-keep class * extends androidx.glance.appwidget.GlanceAppWidget { <init>(); }
+-keep class * extends androidx.glance.appwidget.GlanceAppWidgetReceiver { <init>(); }
+
+# Room's generated implementation is loaded by name.
+-keep class com.rafi.movementplan.data.db.AppDatabase_Impl { *; }
+-keep class * extends androidx.room.RoomDatabase { *; }
+-keep @androidx.room.Entity class * { *; }
+-keepclassmembers class * {
+    @androidx.room.* <methods>;
 }

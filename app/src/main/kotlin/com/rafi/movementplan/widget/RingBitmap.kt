@@ -1,19 +1,13 @@
-package com.rafi.movementplan
+package com.rafi.movementplan.widget
 
 import android.content.Context
 import android.content.res.Configuration
-import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.RectF
-
-/** System night mode. Pre-API 31 widgets use this one decision for every part of the card. */
-internal fun systemNightMode(): Boolean {
-    val mode = Resources.getSystem().configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
-    return mode == Configuration.UI_MODE_NIGHT_YES
-}
+import com.rafi.movementplan.R
 
 /** A context locked to light or dark so colour lookups cannot follow a different configuration. */
 internal fun widgetPaletteContext(context: Context, night: Boolean): Context {
@@ -25,14 +19,28 @@ internal fun widgetPaletteContext(context: Context, night: Boolean): Context {
 
 /**
  * Only the Walk progress arc is a bitmap. Log, Fast, and Train use tinted vectors.
- * Drawn at the ring's native pixel size so an xxxhdpi arc stays sharp.
+ * Capped at 132 px so an xxxhdpi slot cannot grow the binder payload.
  */
 internal object RingBitmap {
+    internal const val MAX_PX = 132
+
+    /**
+     * Bitmap edge in px, and the factor to apply to stroke and dash.
+     * Above [MAX_PX] the bitmap is capped and the stroke shrinks by the same
+     * ratio, so the ImageView's scale-up matches the native stroke from aa701f7.
+     */
+    internal fun cappedSize(nativePx: Int): Pair<Int, Float> {
+        val native = nativePx.coerceAtLeast(1)
+        val size = native.coerceAtMost(MAX_PX)
+        return size to (size.toFloat() / native.toFloat())
+    }
+
     fun create(context: Context, fraction: Float, fillColor: Int, trackColor: Int): Bitmap {
-        val size = context.resources.getDimensionPixelSize(R.dimen.widget_circle).coerceAtLeast(1)
-        val stroke = context.resources.getDimension(R.dimen.widget_ring_stroke)
-        val dashOn = context.resources.getDimension(R.dimen.widget_dash_on)
-        val dashGap = context.resources.getDimension(R.dimen.widget_dash_gap)
+        val native = context.resources.getDimensionPixelSize(R.dimen.widget_circle).coerceAtLeast(1)
+        val (size, scale) = cappedSize(native)
+        val stroke = context.resources.getDimension(R.dimen.widget_ring_stroke) * scale
+        val dashOn = context.resources.getDimension(R.dimen.widget_dash_on) * scale
+        val dashGap = context.resources.getDimension(R.dimen.widget_dash_gap) * scale
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         bitmap.density = context.resources.displayMetrics.densityDpi
         val canvas = Canvas(bitmap)

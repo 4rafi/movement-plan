@@ -1,13 +1,15 @@
-package com.rafi.movementplan
+package com.rafi.movementplan.widget
 
-import android.content.Context
+import android.appwidget.AppWidgetManager
 import android.content.res.Configuration
 import android.graphics.PorterDuffColorFilter
+import android.os.Bundle
 import android.os.Parcel
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.RemoteViews
 import android.widget.TextView
+import com.rafi.movementplan.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -22,7 +24,7 @@ import org.robolectric.annotation.Config
  * first argument would show whenever the phone is sideways, even in night mode.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [36])
 class WidgetNightModeTest {
     private val snapshot = TodaySnapshot(
         date = "2026-11-29",
@@ -50,6 +52,16 @@ class WidgetNightModeTest {
         assertEquals(LIGHT_FAST_LABEL, fastLabel(views, night = false, landscape = true))
         assertEquals(DARK_FAST, fastLabel(views, night = true, landscape = false))
         assertEquals("60/90 min", walkText(views, night = false, landscape = false))
+    }
+
+    @Test
+    fun narrowSlotDropsTheMinuteSuffix() {
+        val context = RuntimeEnvironment.getApplication()
+        val options = Bundle().apply {
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
+        }
+        val views = TodayWidgetRenderer.views(context, snapshot, options)
+        assertEquals("60/90", walkText(views, night = false, landscape = false))
         assertEquals(GLYPH_ON_LIGHT, glyphTint(views, night = false, landscape = true))
         assertEquals(GLYPH_ON_DARK, glyphTint(views, night = true, landscape = false))
         assertEquals(LIGHT_TEAL, imageTint(views, R.id.ring_log, night = false, landscape = false))
