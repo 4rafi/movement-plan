@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -30,6 +31,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -37,6 +39,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.rafi.movementplan.R
+import com.rafi.movementplan.domain.walk.WalkRamp
 import com.rafi.movementplan.ui.theme.Amber
 import com.rafi.movementplan.ui.theme.Cream
 import com.rafi.movementplan.ui.theme.Dashed
@@ -46,11 +50,13 @@ import com.rafi.movementplan.ui.theme.Inactive
 import com.rafi.movementplan.ui.theme.Ink
 import com.rafi.movementplan.ui.theme.MannequinBody
 import com.rafi.movementplan.ui.theme.Pill
+import com.rafi.movementplan.ui.theme.RingTrack
 import com.rafi.movementplan.ui.theme.Secondary
 import com.rafi.movementplan.ui.theme.TextOnCream
 import com.rafi.movementplan.ui.theme.SegmentTrack
 import com.rafi.movementplan.ui.theme.Teal
 import com.rafi.movementplan.ui.theme.TealTint
+import com.rafi.movementplan.ui.theme.Tertiary
 import com.rafi.movementplan.ui.theme.TextOnCard
 import android.graphics.Paint as AndroidPaint
 
@@ -172,6 +178,31 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawGlyph(key: Ring
             drawLine(color, Offset(c.x, c.y + 3.dp.toPx()), Offset(c.x - 5.dp.toPx(), c.y + 11.dp.toPx()), w, StrokeCap.Round)
             drawLine(color, Offset(c.x, c.y + 3.dp.toPx()), Offset(c.x + 5.dp.toPx(), c.y + 11.dp.toPx()), w, StrokeCap.Round)
         }
+    }
+}
+
+@Composable
+fun Flame(count: Int, accent: Accent) {
+    val color = when {
+        count <= 0 -> Tertiary
+        accent == Accent.Amber -> Amber
+        else -> Teal
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            painter = painterResource(R.drawable.ic_streak_flame),
+            contentDescription = null,
+            tint = color,
+            modifier = Modifier.size(16.dp),
+        )
+        Text(
+            count.toString(),
+            color = color,
+            fontFamily = FigtreeFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 13.sp,
+            modifier = Modifier.padding(start = 2.dp),
+        )
     }
 }
 
@@ -383,6 +414,24 @@ fun WeightChart(points: List<Pair<Long, Double>>, goal: Double?, goalLabel: Stri
                     textAlign = AndroidPaint.Align.RIGHT
                 }
                 drawContext.canvas.nativeCanvas.drawText(goalLabel, right, (gy - 6.dp.toPx()).coerceAtLeast(12.dp.toPx()), paint)
+            }
+        }
+    }
+}
+
+@Composable
+fun StepBar(target: Int) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        WalkRamp.STEPS.forEach { step ->
+            val on = target >= step
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(
+                    Modifier
+                        .size(if (target in step until step + WalkRamp.STEP_MIN || (step == 150 && target >= 150)) 14.dp else 10.dp)
+                        .clip(CircleShape)
+                        .background(if (on) Teal else RingTrack),
+                )
+                Text(step.toString(), color = if (on) Teal else TextOnCard, fontFamily = FigtreeFamily, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
             }
         }
     }

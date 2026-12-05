@@ -58,7 +58,7 @@ class RoomBaselineTest {
     }
 
     @Test
-    fun weekSnapshotStaysFixedAndAUnitSwitchKeepsKilograms() = runBlocking {
+    fun rampFreezesPastWeeksAndAUnitSwitchKeepsKilograms() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java)
             .allowMainThreadQueries()
@@ -80,10 +80,10 @@ class RoomBaselineTest {
         on("2026-11-30")
         repo.prepare(third)
         val settings = db.settings().get()
-        assertEquals(90, settings?.weeklyWalkTargetMin)
+        assertEquals(105, settings?.weeklyWalkTargetMin)
         assertEquals(90, db.weekTargets().get("2026-11-16")?.targetMin)
         assertEquals(90, db.weekTargets().get("2026-11-23")?.targetMin)
-        assertEquals(90, db.weekTargets().get("2026-11-30")?.targetMin)
+        assertEquals(105, db.weekTargets().get("2026-11-30")?.targetMin)
 
         repo.setWalkTarget(80, third)
         assertEquals(80, db.settings().get()?.weeklyWalkTargetMin)
@@ -96,14 +96,13 @@ class RoomBaselineTest {
         on("2026-12-07")
         repo.prepare(LocalDate.parse("2026-12-07"))
         assertEquals(80, db.settings().get()?.weeklyWalkTargetMin)
-        assertEquals(80, db.weekTargets().get("2026-12-07")?.targetMin)
         repo.addWalk(80, LocalDate.parse("2026-12-07"))
         on("2026-12-14")
         repo.prepare(LocalDate.parse("2026-12-14"))
-        assertEquals(80, db.settings().get()?.weeklyWalkTargetMin)
+        assertEquals(95, db.settings().get()?.weeklyWalkTargetMin)
         assertEquals(80, db.weekTargets().get("2026-11-30")?.targetMin)
         assertEquals(80, db.weekTargets().get("2026-12-07")?.targetMin)
-        assertEquals(80, db.weekTargets().get("2026-12-14")?.targetMin)
+        assertEquals(95, db.weekTargets().get("2026-12-14")?.targetMin)
 
         repo.logWeight("2026-12-14", 72.4)
         repo.setUnits(Units.IMPERIAL)
@@ -118,7 +117,32 @@ class RoomBaselineTest {
         db.close()
     }
 
+    @Test
+    fun migrationFromVersion1KeepsExistingRows() {
+        val created = helper.createDatabase(UPGRADE, 1)
+        created.execSQL(
+            "INSERT INTO settings (id, units, theme, weeklyWalkTargetMin, walkSessionDefaultMin, autoStepUp, setupComplete, v1LegacyDataCleared) " +
+                "VALUES (1, 'METRIC', 'LIGHT', 90, 30, 1, 1, 1)",
+        )
+        created.execSQL(
+            "INSERT INTO weight_entries (localDate, recordedAtEpochMs, weightKg, source) VALUES ('2026-12-01', 1, 72.4, 'MANUAL')",
+        )
+        created.close()
+        val upgraded = helper.runMigrationsAndValidate(UPGRADE, 2, true, AppDatabase.MIGRATION_1_2)
+        val weight = upgraded.query("SELECT weightKg FROM weight_entries")
+        assertTrue(weight.moveToFirst())
+        assertEquals(72.4, weight.getDouble(0), 0.0)
+        weight.close()
+        val settings = upgraded.query("SELECT weeklyWalkTargetMin, lastBackupEpochMs FROM settings")
+        assertTrue(settings.moveToFirst())
+        assertEquals(90, settings.getInt(0))
+        assertTrue(settings.isNull(1))
+        settings.close()
+        upgraded.close()
+    }
+
     companion object {
+        private const val UPGRADE = "upgrade-v1"
         private const val EMPTY = "empty-v1"
         private const val FIXTURE = "fixture-v1"
 

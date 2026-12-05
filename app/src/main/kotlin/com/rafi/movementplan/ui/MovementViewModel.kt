@@ -1,9 +1,11 @@
 package com.rafi.movementplan.ui
 
+import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import com.rafi.movementplan.data.backup.BackupDocument
 import androidx.lifecycle.viewModelScope
 import com.rafi.movementplan.data.db.SettingsEntity
 import com.rafi.movementplan.data.repo.MovementRepository
@@ -16,8 +18,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.Instant
 import java.time.LocalDate
+import java.time.OffsetDateTime
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 enum class Tab { Today, Train, Track, Plan }
 
@@ -57,6 +63,8 @@ class MovementViewModel(
     var selectedDay by mutableStateOf(Dates.today(zone))
     var expandedId by mutableStateOf<String?>(null)
     var formError by mutableStateOf<String?>(null)
+    var notice by mutableStateOf<String?>(null)
+    var restorePrompt by mutableStateOf<BackupDocument?>(null)
 
     init {
         onClockChanged()
@@ -178,6 +186,63 @@ class MovementViewModel(
 
     fun setWalkTarget(minutes: Int) {
         viewModelScope.launch { repository.setWalkTarget(minutes.coerceIn(1, 600), clock.value) }
+    }
+
+    fun setAutoStepUp(enabled: Boolean) {
+        viewModelScope.launch { repository.setAutoStepUp(enabled) }
+    }
+
+    fun backupLabel(settings: SettingsEntity): String {
+        val millis = settings.lastBackupEpochMs ?: return "Never backed up"
+        return "Last backup: " + Dates.backupStamp(Instant.ofEpochMilli(millis), zone)
+    }
+
+    fun exportTo(uri: Uri) {
+        viewModelScope.launch {
+            runCatching { repository.exportTo(uri) }
+                .onSuccess { notice = "Backup saved" }
+                .onFailure { notice = "Couldn't save the backup." }
+        }
+    }
+
+    fun stageRestore(uri: Uri) {
+        viewModelScope.launch {
+            runCatching { repository.readBackup(uri) }
+                .onSuccess { restorePrompt = it }
+                .onFailure { notice = "That file isn't a Movement Plan backup." }
+        }
+    }
+
+    fun dismissRestore() {
+        restorePrompt = null
+    }
+
+    fun confirmRestore() {
+        val document = restorePrompt ?: return
+        val count = document.entryCount
+        viewModelScope.launch {
+            runCatching { repository.restore(document) }
+                .onSuccess {
+                    restorePrompt = null
+                    notice = "Restored $count entries"
+                }
+                .onFailure {
+                    restorePrompt = null
+                    notice = "That file isn't a Movement Plan backup."
+                }
+        }
+    }
+
+    fun clearNotice() {
+        notice = null
+    }
+
+    fun restoreWhenLabel(document: BackupDocument): String {
+        return runCatching {
+            OffsetDateTime.parse(document.exportedAt).format(
+                DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", Locale.US),
+            )
+        }.getOrDefault(document.exportedAt)
     }
 
     fun completeSetup(heightCm: Double, weightKg: Double?, walkTarget: Int, units: String) {

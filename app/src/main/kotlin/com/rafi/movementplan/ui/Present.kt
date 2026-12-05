@@ -6,7 +6,9 @@ import com.rafi.movementplan.data.db.WeightEntryEntity
 import com.rafi.movementplan.data.repo.StoreState
 import com.rafi.movementplan.data.seed.SessionTemplate
 import com.rafi.movementplan.domain.date.Dates
+import com.rafi.movementplan.domain.streak.Streaks
 import com.rafi.movementplan.domain.units.Units
+import com.rafi.movementplan.domain.walk.WalkRamp
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -25,6 +27,7 @@ data class RingModel(
     val action: String?,
     val done: Boolean,
     val progress: Float,
+    val streak: Int,
     val accent: Accent,
 )
 
@@ -90,7 +93,8 @@ data class PlanModel(
     val days: List<DayCell>,
     val selected: DayCell,
     val target: Int,
-    val walkMin: Int,
+    val stepIndex: Int,
+    val stepText: String,
     val extras: List<NoteCard>,
 )
 
@@ -148,6 +152,7 @@ object Present {
                 action = if (todayWeight == null) "Log" else null,
                 done = todayWeight != null,
                 progress = if (todayWeight != null) 1f else 0f,
+                streak = Streaks.dayStreak(state.weights.map { it.localDate }.toSet(), iso),
                 accent = Accent.Teal,
             ),
             RingModel(
@@ -157,6 +162,7 @@ object Present {
                 action = if (fast) null else "Mark fast",
                 done = fast,
                 progress = if (fast) 1f else 0f,
+                streak = Streaks.dayStreak(state.dailies.filter { it.fasted }.map { it.localDate }.toSet(), iso),
                 accent = Accent.Amber,
             ),
             RingModel(
@@ -166,6 +172,7 @@ object Present {
                 action = if (train) null else "Start",
                 done = train,
                 progress = if (train) 1f else 0f,
+                streak = Streaks.dayStreak(state.dailies.filter { it.trainDone }.map { it.localDate }.toSet(), iso),
                 accent = Accent.Teal,
             ),
             RingModel(
@@ -175,6 +182,7 @@ object Present {
                 action = if (walkDone) null else "Add walk",
                 done = walkDone,
                 progress = if (target == 0) 0f else (minutes.toFloat() / target).coerceIn(0f, 1f),
+                streak = walkStreak(state, week),
                 accent = Accent.Teal,
             ),
         )
@@ -327,6 +335,7 @@ object Present {
             )
         }
         val target = targetFor(state, week)
+        val trailing = WalkRamp.trailingMetAt(target, completedBefore(state, week))
         val extras = state.plan
             .filter { it.category == "progression" || it.category == "safety" || it.category == "weekly" }
             .map { NoteCard(it.title, it.body) }
@@ -335,7 +344,8 @@ object Present {
             days = days,
             selected = days.firstOrNull { it.date == selected } ?: days.first { it.today },
             target = target,
-            walkMin = minutesIn(state.walks, week),
+            stepIndex = WalkRamp.stepWeekIndex(trailing),
+            stepText = WalkRamp.nextStepText(target, state.settings.autoStepUp),
             extras = extras,
         )
     }
@@ -358,6 +368,24 @@ object Present {
         val iso = Dates.iso(week)
         return state.weekTargets.firstOrNull { it.weekStart == iso }?.targetMin
             ?: state.settings.weeklyWalkTargetMin
+    }
+
+    private fun walkStreak(state: StoreState, week: LocalDate): Int {
+        val weeks = state.weekTargets.map { row ->
+            val start = LocalDate.parse(row.weekStart)
+            Streaks.WalkWeek(row.weekStart, minutesIn(state.walks, start), row.targetMin)
+        }
+        return Streaks.walkStreak(weeks, Dates.iso(week))
+    }
+
+    private fun completedBefore(state: StoreState, week: LocalDate): List<WalkRamp.CompletedWeek> {
+        val iso = Dates.iso(week)
+        return state.weekTargets
+            .filter { it.weekStart < iso }
+            .map { row ->
+                val start = LocalDate.parse(row.weekStart)
+                WalkRamp.CompletedWeek(row.weekStart, row.targetMin, minutesIn(state.walks, start))
+            }
     }
 
     private fun programWeek(state: StoreState, today: LocalDate): Int {

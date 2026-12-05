@@ -34,8 +34,8 @@ jobs:
           echo "$BADGING" | head -5
           NAME=$(echo "$BADGING" | sed -n "s/package: name='\([^']*\)'.*/\1/p")
           test "$NAME" = "com.rafi.movementplan"
-          echo "$BADGING" | grep -q "versionCode='8'"
-          echo "$BADGING" | grep -q "versionName='2.0.0'"
+          echo "$BADGING" | grep -q "versionCode='9'"
+          echo "$BADGING" | grep -q "versionName='2.1.0'"
           if grep -a -q "SEED_DEMO\|WIDGET_PREVIEW" "$APK"; then
             echo "Seed or widget-preview extra leaked into the release APK"
             exit 1

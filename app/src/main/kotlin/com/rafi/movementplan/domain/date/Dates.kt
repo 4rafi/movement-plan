@@ -51,4 +51,8 @@ object Dates {
     fun clock(instant: Instant, zone: ZoneId): String = instant.atZone(zone).format(CLOCK)
 
     fun dayNumber(date: LocalDate): String = date.dayOfMonth.toString()
+
+    private val BACKUP = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", Locale.US)
+
+    fun backupStamp(instant: Instant, zone: ZoneId): String = instant.atZone(zone).format(BACKUP)
 }

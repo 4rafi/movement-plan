@@ -13,11 +13,12 @@ data class SettingsEntity(
     val theme: String = "LIGHT",
     val weeklyWalkTargetMin: Int = 90,
     val walkSessionDefaultMin: Int = 30,
-    /** Schema 1 column. v2.0.0 does not read it. The walk ramp returns in v2.1. */
     val autoStepUp: Boolean = true,
     val setupComplete: Boolean = false,
     val planAnchorWeek: String? = null,
     val v1LegacyDataCleared: Boolean = false,
+    /** Epoch millis of the last successful file backup. Null until the first one. */
+    val lastBackupEpochMs: Long? = null,
 )
 
 @Entity(tableName = "daily_records")
