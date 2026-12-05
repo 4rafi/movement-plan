@@ -12,7 +12,7 @@ Rafi's personal Android app for the daily loop: log weight, mark a fast, train, 
 
 Four tabs: Today, Train, Track, and Plan. Settings opens from the gear. The first launch asks for height, an optional weight, and a weekly walk target.
 
-Weight and height are stored in metric. The units setting only changes what you see. The walk target is stored per week, starting at 90 minutes, and can step up by 15 after two weeks at or above that week's target, up to 150. It does not lower itself. Settings can override it. Backup to a file is shown but stays off until v2.1.
+Weight and height are stored in metric. The units setting only changes what you see. The walk target is a fixed setting, 90 minutes unless you change it during setup or in Settings. Each week stores a snapshot of that target. Streaks and the automatic walk ramp wait until v2.1. Backup to a file is shown but stays off until v2.1.
 
 ## Widget
 

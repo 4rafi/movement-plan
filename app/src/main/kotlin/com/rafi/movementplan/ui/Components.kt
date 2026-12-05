@@ -37,9 +37,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.rafi.movementplan.domain.walk.WalkRamp
 import com.rafi.movementplan.ui.theme.Amber
-import com.rafi.movementplan.ui.theme.AmberText
 import com.rafi.movementplan.ui.theme.Cream
 import com.rafi.movementplan.ui.theme.Dashed
 import com.rafi.movementplan.ui.theme.FigtreeFamily
@@ -48,13 +46,12 @@ import com.rafi.movementplan.ui.theme.Inactive
 import com.rafi.movementplan.ui.theme.Ink
 import com.rafi.movementplan.ui.theme.MannequinBody
 import com.rafi.movementplan.ui.theme.Pill
-import com.rafi.movementplan.ui.theme.RingTrack
 import com.rafi.movementplan.ui.theme.Secondary
+import com.rafi.movementplan.ui.theme.TextOnCream
 import com.rafi.movementplan.ui.theme.SegmentTrack
 import com.rafi.movementplan.ui.theme.Teal
 import com.rafi.movementplan.ui.theme.TealTint
 import com.rafi.movementplan.ui.theme.TextOnCard
-import com.rafi.movementplan.ui.theme.Tertiary
 import android.graphics.Paint as AndroidPaint
 
 private val CardShape = RoundedCornerShape(22.dp)
@@ -110,7 +107,7 @@ fun ScreenTitle(title: String, eyebrow: String? = null, onGear: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
         Column(Modifier.weight(1f)) {
             if (eyebrow != null) {
-                Text(eyebrow, color = Secondary, fontFamily = FigtreeFamily, fontSize = 13.sp)
+                Text(eyebrow, color = TextOnCream, fontFamily = FigtreeFamily, fontSize = 13.sp)
             }
             Text(title, fontFamily = FrauncesFamily, fontWeight = FontWeight.Bold, fontSize = 30.sp, color = Ink)
         }
@@ -175,33 +172,6 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawGlyph(key: Ring
             drawLine(color, Offset(c.x, c.y + 3.dp.toPx()), Offset(c.x - 5.dp.toPx(), c.y + 11.dp.toPx()), w, StrokeCap.Round)
             drawLine(color, Offset(c.x, c.y + 3.dp.toPx()), Offset(c.x + 5.dp.toPx(), c.y + 11.dp.toPx()), w, StrokeCap.Round)
         }
-    }
-}
-
-@Composable
-fun Flame(count: Int, accent: Accent) {
-    val color = when {
-        count <= 0 -> Tertiary
-        accent == Accent.Amber -> Amber
-        else -> Teal
-    }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Canvas(Modifier.size(14.dp)) {
-            val path = Path().apply {
-                moveTo(size.width / 2f, size.height)
-                cubicTo(size.width * 0.05f, size.height * 0.65f, size.width * 0.15f, size.height * 0.35f, size.width / 2f, 0f)
-                cubicTo(size.width * 0.85f, size.height * 0.35f, size.width * 0.95f, size.height * 0.65f, size.width / 2f, size.height)
-            }
-            drawPath(path, color)
-        }
-        Text(
-            count.toString(),
-            color = color,
-            fontFamily = FigtreeFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 13.sp,
-            modifier = Modifier.padding(start = 2.dp),
-        )
     }
 }
 
@@ -413,24 +383,6 @@ fun WeightChart(points: List<Pair<Long, Double>>, goal: Double?, goalLabel: Stri
                     textAlign = AndroidPaint.Align.RIGHT
                 }
                 drawContext.canvas.nativeCanvas.drawText(goalLabel, right, (gy - 6.dp.toPx()).coerceAtLeast(12.dp.toPx()), paint)
-            }
-        }
-    }
-}
-
-@Composable
-fun StepBar(target: Int) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        WalkRamp.STEPS.forEach { step ->
-            val on = target >= step
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(
-                    Modifier
-                        .size(if (target in step until step + WalkRamp.STEP_MIN || (step == 150 && target >= 150)) 14.dp else 10.dp)
-                        .clip(CircleShape)
-                        .background(if (on) Teal else RingTrack),
-                )
-                Text(step.toString(), color = if (on) Teal else TextOnCard, fontFamily = FigtreeFamily, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
             }
         }
     }

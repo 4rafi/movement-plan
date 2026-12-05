@@ -12,11 +12,11 @@ import com.rafi.movementplan.data.legacy.LegacyDataCleaner
 import com.rafi.movementplan.data.seed.PlanSeedLoader
 import com.rafi.movementplan.data.seed.SessionTemplate
 import com.rafi.movementplan.domain.date.Dates
-import com.rafi.movementplan.domain.walk.WalkRamp
 import com.rafi.movementplan.widget.TodaySnapshot
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.Instant
@@ -102,20 +102,58 @@ class MovementRepository(
         runCatching { widgetRefresh.onSnapshot(snapshot) }
     }
 
+    /**
+     * Live rings for [today]. Each Room write emits again on the same
+     * collection, so an open widget session can redraw without another query.
+     */
+    fun observeToday(today: LocalDate = deviceToday()): Flow<TodaySnapshot> = combine(
+        combine(
+            db.settings().observe(),
+            db.dailies().observe(),
+            db.weights().observe(),
+        ) { settings, dailies, weights -> Triple(settings, dailies, weights) },
+        combine(
+            db.walks().observe(),
+            db.weekTargets().observe(),
+        ) { walks, targets -> walks to targets },
+    ) { first, second ->
+        assembleToday(today, first.first, first.second, first.third, second.first, second.second)
+    }.distinctUntilChanged()
+
     suspend fun todaySnapshot(today: LocalDate = deviceToday()): TodaySnapshot {
+        ensureCurrentWeek(today)
+        return assembleToday(
+            today,
+            db.settings().get(),
+            db.dailies().all(),
+            db.weights().all(),
+            db.walks().all(),
+            db.weekTargets().all(),
+        )
+    }
+
+    private fun assembleToday(
+        today: LocalDate,
+        settings: SettingsEntity?,
+        dailies: List<DailyRecordEntity>,
+        weights: List<WeightEntryEntity>,
+        walks: List<WalkSessionEntity>,
+        targets: List<WeeklyWalkTargetEntity>,
+    ): TodaySnapshot {
         val iso = Dates.iso(today)
         val week = Dates.iso(Dates.weekStart(today))
-        ensureCurrentWeek(today)
-        val daily = db.dailies().get(iso)
         val end = Dates.iso(Dates.parse(week).plusDays(7))
-        val minutes = db.walks().minutesBetween(week, end)
-        val target = db.weekTargets().get(week)?.targetMin
-            ?: db.settings().get()?.weeklyWalkTargetMin
-            ?: WalkRamp.START_MIN
+        val daily = dailies.find { it.localDate == iso }
+        val minutes = walks
+            .filter { it.localDate >= week && it.localDate < end }
+            .sumOf { it.minutes }
+        val target = targets.find { it.weekStart == week }?.targetMin
+            ?: settings?.weeklyWalkTargetMin
+            ?: TodaySnapshot.DEFAULT_TARGET_MIN
         return TodaySnapshot(
             date = iso,
             weekStart = week,
-            logDone = db.weights().countOn(iso) > 0,
+            logDone = weights.any { it.localDate == iso },
             fastDone = daily?.fasted == true,
             trainDone = daily?.trainDone == true,
             walkMin = minutes.coerceAtLeast(0),
@@ -163,8 +201,6 @@ class MovementRepository(
     suspend fun setHeight(cm: Double?) = mutate { it.copy(heightCm = cm) }
 
     suspend fun setGoal(kg: Double?) = mutate { it.copy(goalWeightKg = kg) }
-
-    suspend fun setAutoStepUp(enabled: Boolean) = mutate { it.copy(autoStepUp = enabled) }
 
     suspend fun setWalkTarget(
         minutes: Int,
@@ -279,28 +315,7 @@ class MovementRepository(
         val settings = ensureSettings()
         val week = Dates.iso(Dates.weekStart(today))
         if (db.weekTargets().get(week) != null) return
-        val history = completedWeeksBefore(week)
-        val next = WalkRamp.nextTarget(
-            currentTarget = settings.weeklyWalkTargetMin,
-            autoStepUp = settings.autoStepUp,
-            completedOldestFirst = history,
-        )
-        if (next != settings.weeklyWalkTargetMin) {
-            db.settings().upsert(settings.copy(weeklyWalkTargetMin = next))
-        }
-        db.weekTargets().upsert(WeeklyWalkTargetEntity(week, next))
-    }
-
-    private suspend fun completedWeeksBefore(weekStart: String): List<WalkRamp.CompletedWeek> {
-        return db.weekTargets().all()
-            .filter { it.weekStart < weekStart }
-            .map { row ->
-                val end = Dates.iso(Dates.parse(row.weekStart).plusDays(7))
-                WalkRamp.CompletedWeek(
-                    weekStart = row.weekStart,
-                    targetMin = row.targetMin,
-                    minutes = db.walks().minutesBetween(row.weekStart, end),
-                )
-            }
+        val target = settings.weeklyWalkTargetMin.coerceAtLeast(1)
+        db.weekTargets().upsert(WeeklyWalkTargetEntity(week, target))
     }
 }

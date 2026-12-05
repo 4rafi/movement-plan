@@ -24,8 +24,6 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -45,7 +43,6 @@ import androidx.compose.ui.unit.sp
 import com.rafi.movementplan.data.db.SettingsEntity
 import com.rafi.movementplan.domain.date.Dates
 import com.rafi.movementplan.domain.units.Units
-import com.rafi.movementplan.domain.walk.WalkRamp
 import com.rafi.movementplan.ui.theme.Amber
 import com.rafi.movementplan.ui.theme.AmberText
 import com.rafi.movementplan.ui.theme.AmberTint
@@ -97,7 +94,7 @@ fun SetupScreen(onContinue: (heightCm: Double, weightKg: Double?, walkTarget: In
             error = "Weight looks off. Skip it, or enter a real number."
             return
         }
-        val target = walk.toIntOrNull() ?: WalkRamp.START_MIN
+        val target = walk.toIntOrNull() ?: 90
         onContinue(cm, kg, target.coerceIn(1, 600), units)
     }
     Column(
@@ -111,7 +108,7 @@ fun SetupScreen(onContinue: (heightCm: Double, weightKg: Double?, walkTarget: In
         Text("Let's set you up", fontFamily = FrauncesFamily, fontWeight = FontWeight.Bold, fontSize = 30.sp, color = Ink)
         Text(
             "Three quick things. You can change them any time in Settings.",
-            color = Secondary,
+            color = TextOnCream,
             fontFamily = FigtreeFamily,
             fontSize = 15.sp,
             modifier = Modifier.padding(top = 6.dp, bottom = 16.dp),
@@ -161,7 +158,7 @@ fun SetupScreen(onContinue: (heightCm: Double, weightKg: Double?, walkTarget: In
             Text("Weekly walk target", fontFamily = FigtreeFamily, fontWeight = FontWeight.SemiBold, color = Ink)
             OutlinedTextField(walk, { walk = it.filter { ch -> ch.isDigit() } }, modifier = Modifier.fillMaxWidth(), suffix = { Text("min") }, singleLine = true)
             Text(
-                "Steps up by 15 min after two weeks on target, up to 150.",
+                "You can change this any time in Settings.",
                 color = TextOnCard,
                 fontFamily = FigtreeFamily,
                 fontSize = 12.sp,
@@ -199,7 +196,7 @@ fun TodayScreen(model: TodayModel, onGear: () -> Unit, onRing: (RingKey) -> Unit
         ScreenTitle("Today", model.eyebrow, onGear)
         Text(
             "${model.doneCount} of 4 done today",
-            color = Secondary,
+            color = TextOnCream,
             fontFamily = FigtreeFamily,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(top = 4.dp, bottom = 4.dp),
@@ -250,10 +247,7 @@ private fun RingCard(model: RingModel, modifier: Modifier, onClick: () -> Unit) 
         else -> Teal
     }
     DayCard(modifier.height(178.dp).clickable(onClick = onClick)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            RingFace(model)
-            Flame(model.streak, model.accent)
-        }
+        RingFace(model)
         Spacer(Modifier.height(10.dp))
         Text(model.title, color = nameColor, fontFamily = FrauncesFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp)
         Text(model.status, color = Secondary, fontFamily = FigtreeFamily, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
@@ -460,23 +454,16 @@ fun PlanScreen(model: PlanModel, onSelect: (LocalDate) -> Unit, onGear: () -> Un
         }
         Spacer(Modifier.height(12.dp))
         DayCard {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("Walk target", color = Secondary, fontFamily = FigtreeFamily, fontSize = 13.sp)
-                    Text("${model.target}", fontFamily = FrauncesFamily, fontWeight = FontWeight.Bold, fontSize = 30.sp)
-                    Text("min / week", color = Secondary, fontFamily = FigtreeFamily)
-                }
-                Text(
-                    "Week ${model.stepIndex} of 2",
-                    color = Teal,
-                    fontFamily = FigtreeFamily,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(TealTint).padding(horizontal = 10.dp, vertical = 6.dp),
-                )
-            }
-            Spacer(Modifier.height(10.dp))
-            StepBar(model.target)
-            Text(model.stepText, color = Secondary, fontFamily = FigtreeFamily, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+            Text("Walk target", color = Secondary, fontFamily = FigtreeFamily, fontSize = 13.sp)
+            Text("${model.target}", fontFamily = FrauncesFamily, fontWeight = FontWeight.Bold, fontSize = 30.sp)
+            Text("min / week", color = Secondary, fontFamily = FigtreeFamily)
+            Text(
+                "${model.walkMin} min this week",
+                color = Secondary,
+                fontFamily = FigtreeFamily,
+                fontSize = 13.sp,
+                modifier = Modifier.padding(top = 8.dp),
+            )
         }
         Spacer(Modifier.height(12.dp))
         Column(
@@ -506,7 +493,7 @@ fun PlanScreen(model: PlanModel, onSelect: (LocalDate) -> Unit, onGear: () -> Un
 }
 
 @Composable
-fun SettingsScreen(settings: SettingsEntity, error: String?, onBack: () -> Unit, onUnits: (String) -> Unit, onHeight: (Double) -> Unit, onGoal: (Double?) -> Unit, onTarget: (Int) -> Unit, onAuto: (Boolean) -> Unit) {
+fun SettingsScreen(settings: SettingsEntity, error: String?, onBack: () -> Unit, onUnits: (String) -> Unit, onHeight: (Double) -> Unit, onGoal: (Double?) -> Unit, onTarget: (Int) -> Unit) {
     var editor by remember { mutableStateOf<String?>(null) }
     Column(
         Modifier
@@ -535,17 +522,6 @@ fun SettingsScreen(settings: SettingsEntity, error: String?, onBack: () -> Unit,
         Kicker("Goals")
         DayCard {
             SettingsRow("Walk target", "${settings.weeklyWalkTargetMin} min") { editor = "walk" }
-            Text("Steps up toward 150", color = Secondary, fontFamily = FigtreeFamily, fontSize = 13.sp)
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
-                Column(Modifier.weight(1f)) {
-                    Text("Auto step-up", fontFamily = FigtreeFamily, fontWeight = FontWeight.Bold)
-                }
-                Switch(
-                    checked = settings.autoStepUp,
-                    onCheckedChange = onAuto,
-                    colors = SwitchDefaults.colors(checkedTrackColor = Teal, checkedThumbColor = Color.White),
-                )
-            }
         }
         Kicker("Look")
         DayCard {
@@ -605,7 +581,7 @@ fun SettingsScreen(settings: SettingsEntity, error: String?, onBack: () -> Unit,
 
 @Composable
 private fun Kicker(text: String) {
-    Text(text, color = Secondary, fontFamily = FigtreeFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 16.dp, bottom = 8.dp))
+    Text(text, color = TextOnCream, fontFamily = FigtreeFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 16.dp, bottom = 8.dp))
 }
 
 @Composable
@@ -649,7 +625,7 @@ fun SessionScreen(model: TrainModel, onBack: () -> Unit, onFinish: () -> Unit) {
     ) {
         Text("‹ Train", color = Teal, fontFamily = FigtreeFamily, fontWeight = FontWeight.Bold, modifier = Modifier.clickable(onClick = onBack).padding(vertical = 8.dp))
         Text(model.heroTitle, fontFamily = FrauncesFamily, fontWeight = FontWeight.Bold, fontSize = 30.sp)
-        Text(model.heroDetail, color = Secondary, fontFamily = FigtreeFamily)
+        Text(model.heroDetail, color = TextOnCream, fontFamily = FigtreeFamily)
         Text(
             "Breathe steadily the whole way. Never hold your breath. Guided timing arrives in a later version.",
             color = Teal,

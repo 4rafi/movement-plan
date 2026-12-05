@@ -22,7 +22,7 @@ val TextOnCard = Color(0xFF78716C)
 /** Readable muted text on the cream background. Darker, because cream is not white. */
 val TextOnCream = Color(0xFF57534E)
 
-/** Chevrons, idle icons, and a zero-streak flame. Not for words. */
+/** Chevrons and idle icons. Not for words. */
 val Tertiary = Color(0xFFA8A29E)
 
 val Secondary = TextOnCard

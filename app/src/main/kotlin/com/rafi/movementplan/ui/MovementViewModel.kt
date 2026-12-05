@@ -180,10 +180,6 @@ class MovementViewModel(
         viewModelScope.launch { repository.setWalkTarget(minutes.coerceIn(1, 600), clock.value) }
     }
 
-    fun setAutoStepUp(enabled: Boolean) {
-        viewModelScope.launch { repository.setAutoStepUp(enabled) }
-    }
-
     fun completeSetup(heightCm: Double, weightKg: Double?, walkTarget: Int, units: String) {
         viewModelScope.launch {
             repository.completeSetup(heightCm, weightKg, walkTarget, units, clock.value)

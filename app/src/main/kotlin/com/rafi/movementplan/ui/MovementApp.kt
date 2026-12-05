@@ -49,7 +49,6 @@ fun MovementApp(vm: MovementViewModel) {
                 onHeight = vm::setHeight,
                 onGoal = vm::setGoal,
                 onTarget = vm::setWalkTarget,
-                onAuto = vm::setAutoStepUp,
             )
             vm.showSession -> SessionScreen(
                 model = Present.train(store, today, vm.segment),

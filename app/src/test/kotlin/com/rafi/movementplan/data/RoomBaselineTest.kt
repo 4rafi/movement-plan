@@ -7,9 +7,7 @@ import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import com.rafi.movementplan.data.db.AppDatabase
-import com.rafi.movementplan.data.db.WalkSessionEntity
 import com.rafi.movementplan.data.repo.MovementRepository
-import com.rafi.movementplan.domain.date.Dates
 import com.rafi.movementplan.domain.units.Units
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -60,7 +58,7 @@ class RoomBaselineTest {
     }
 
     @Test
-    fun rampFreezesPastWeeksAndAUnitSwitchKeepsKilograms() = runBlocking {
+    fun weekSnapshotStaysFixedAndAUnitSwitchKeepsKilograms() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java)
             .allowMainThreadQueries()
@@ -82,28 +80,30 @@ class RoomBaselineTest {
         on("2026-11-30")
         repo.prepare(third)
         val settings = db.settings().get()
-        assertEquals(105, settings?.weeklyWalkTargetMin)
+        assertEquals(90, settings?.weeklyWalkTargetMin)
         assertEquals(90, db.weekTargets().get("2026-11-16")?.targetMin)
         assertEquals(90, db.weekTargets().get("2026-11-23")?.targetMin)
-        assertEquals(105, db.weekTargets().get("2026-11-30")?.targetMin)
+        assertEquals(90, db.weekTargets().get("2026-11-30")?.targetMin)
 
         repo.setWalkTarget(80, third)
         assertEquals(80, db.settings().get()?.weeklyWalkTargetMin)
         assertEquals(80, db.weekTargets().get("2026-11-30")?.targetMin)
         assertEquals(90, db.weekTargets().get("2026-11-16")?.targetMin)
+        assertEquals(90, db.weekTargets().get("2026-11-23")?.targetMin)
 
         on("2026-11-30")
         repo.addWalk(80, third)
         on("2026-12-07")
         repo.prepare(LocalDate.parse("2026-12-07"))
         assertEquals(80, db.settings().get()?.weeklyWalkTargetMin)
+        assertEquals(80, db.weekTargets().get("2026-12-07")?.targetMin)
         repo.addWalk(80, LocalDate.parse("2026-12-07"))
         on("2026-12-14")
         repo.prepare(LocalDate.parse("2026-12-14"))
-        assertEquals(95, db.settings().get()?.weeklyWalkTargetMin)
+        assertEquals(80, db.settings().get()?.weeklyWalkTargetMin)
         assertEquals(80, db.weekTargets().get("2026-11-30")?.targetMin)
         assertEquals(80, db.weekTargets().get("2026-12-07")?.targetMin)
-        assertEquals(95, db.weekTargets().get("2026-12-14")?.targetMin)
+        assertEquals(80, db.weekTargets().get("2026-12-14")?.targetMin)
 
         repo.logWeight("2026-12-14", 72.4)
         repo.setUnits(Units.IMPERIAL)
@@ -115,30 +115,6 @@ class RoomBaselineTest {
         assertEquals(false, db.plan().all().first { it.id == "core-pelvic-tilt" }.userModified)
         val anchor = db.settings().get()?.planAnchorWeek
         assertNull(anchor)
-        db.close()
-    }
-
-    @Test
-    fun autoStepUpOffDoesNotRaiseTheTarget() = runBlocking {
-        val context = ApplicationProvider.getApplicationContext<Context>()
-        val db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java)
-            .allowMainThreadQueries()
-            .build()
-        val zone = ZoneId.of("UTC")
-        val now = AtomicReference(instant(zone, "2026-11-16"))
-        val repo = MovementRepository(context, db, widgetRefresh = {}, zone = zone, clock = { now.get() })
-        fun on(iso: String) { now.set(instant(zone, iso)) }
-        on("2026-11-16")
-        repo.prepare(LocalDate.parse("2026-11-16"))
-        repo.setAutoStepUp(false)
-        repo.addWalk(90, LocalDate.parse("2026-11-16"))
-        on("2026-11-23")
-        repo.prepare(LocalDate.parse("2026-11-23"))
-        repo.addWalk(90, LocalDate.parse("2026-11-23"))
-        on("2026-11-30")
-        repo.prepare(LocalDate.parse("2026-11-30"))
-        assertEquals(90, db.settings().get()?.weeklyWalkTargetMin)
-        assertEquals("2026-11-16", Dates.iso(Dates.weekStart(LocalDate.parse("2026-11-18"))))
         db.close()
     }
 
