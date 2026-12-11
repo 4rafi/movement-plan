@@ -1,10 +1,16 @@
 package com.rafi.movementplan.motion
 
 import kotlin.math.cos
+import kotlin.math.max
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/** Unit meshes. The player scales them per joint. Normals are outward. */
+/**
+ * Procedural mannequin meshes. Normals face outward.
+ * Capsules are built at their real radius and cylinder length. Scaling one of
+ * them on Y stretches the round caps into spikes, so the player must not.
+ * Sphere, box, cylinder, disc, and quad stay unit-sized.
+ */
 object MannequinGeometry {
     class Mesh(
         val positions: FloatArray,
@@ -22,24 +28,38 @@ object MannequinGeometry {
         },
     )
 
-    fun capsule(segments: Int = 16, capRings: Int = 8): Mesh {
+    /**
+     * Cylinder shaft length for a bone of [segmentLength]. The shaft is a little
+     * shorter than the bone so the hemispherical caps overlap the joint without
+     * sticking out by more than [radius].
+     */
+    fun capsuleCylinderLength(segmentLength: Float, radius: Float): Float =
+        max(0.001f, segmentLength - radius * 0.4f)
+
+    /**
+     * Capsule along +Y, already at world size: shaft length [cylLen], round caps
+     * of [radius]. Do not scale Y afterwards.
+     */
+    fun capsule(radius: Float = 1f, cylLen: Float = 1f, segments: Int = 16, capRings: Int = 8): Mesh {
+        val half = cylLen * 0.5f
         val rings = ArrayList<Ring>()
         for (i in 0..capRings) {
             val phi = -Math.PI / 2.0 + (Math.PI / 2.0) * i / capRings
             val sy = sin(phi).toFloat()
             val sr = cos(phi).toFloat()
-            rings += Ring(-0.5f + sy, sr, sy, sr)
+            rings += Ring(-half + sy * radius, sr * radius, sy, sr)
         }
-        rings += Ring(0.5f, 1f, 0f, 1f)
+        rings += Ring(half, radius, 0f, 1f)
         for (i in 1..capRings) {
             val phi = (Math.PI / 2.0) * i / capRings
             val sy = sin(phi).toFloat()
             val sr = cos(phi).toFloat()
-            rings += Ring(0.5f + sy, sr, sy, sr)
+            rings += Ring(half + sy * radius, sr * radius, sy, sr)
         }
         return rings(segments, rings.asReversed())
     }
 
+    /** Unit cylinder, y in [-0.5, 0.5], radius 1, with flat ends. Scaling Y by a length does not stretch a cap. */
     fun cylinder(segments: Int = 16): Mesh {
         val side = rings(segments, listOf(Ring(0.5f, 1f, 0f, 1f), Ring(-0.5f, 1f, 0f, 1f)))
         val positions = side.positions.toMutableList()

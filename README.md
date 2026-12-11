@@ -1,11 +1,11 @@
 # Movement Plan
 
-Rafi's personal Android app for the daily loop: log weight, mark a fast, train, and walk. v2.2.0 is a native app (Kotlin, Jetpack Compose, Room, Glance, Filament). It installs over v1.0.6, v2.0.0, and v2.1.0 in place. A first install starts with an empty log.
+Rafi's personal Android app for the daily loop: log weight, mark a fast, train, and walk. v2.2.1 is a native app (Kotlin, Jetpack Compose, Room, Glance, Filament). It installs over v1.0.6, v2.0.0, and v2.1.0 in place. A first install starts with an empty log.
 
 - `applicationId` `com.rafi.movementplan`
 - `minSdk` / `targetSdk` 36 (Android 16)
 - `compileSdk` 37.1
-- `versionName` 2.2.0 (`versionCode` 10)
+- `versionName` 2.2.1 (`versionCode` 11)
 - English only. Fully offline. No account.
 
 ## Screens

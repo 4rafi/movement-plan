@@ -33,7 +33,6 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.cos
 import kotlin.math.max
-import kotlin.math.min
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.math.tan
@@ -135,13 +134,12 @@ class FilamentMotionPlayer(context: android.content.Context) : MotionPlayer {
             val groundMat = instance(loaded, CREAM, 1f)
             val library = MotionLibrary(app)
             skeleton = library.skeleton()
-            val capsule = upload(MannequinGeometry.capsule(), halfExtent(1.05f, 1.55f, 1.05f))
             val sphere = upload(MannequinGeometry.sphere(), halfExtent(1f, 1f, 1f))
             val box = upload(MannequinGeometry.box(), halfExtent(0.5f, 0.5f, 0.5f))
             val cylinder = upload(MannequinGeometry.cylinder(), halfExtent(1f, 0.55f, 1f))
             val disc = upload(MannequinGeometry.disc(), halfExtent(1f, 0.02f, 1f))
             val quad = upload(MannequinGeometry.quad(), halfExtent(0.5f, 0.02f, 0.5f))
-            buildBody(capsule, sphere)
+            buildBody(sphere)
             buildChair(box, cylinder, propMat)
             val ground = makeEntity(quad, groundMat, cast = false)
             val floor = makeEntity(disc, floorMat, cast = false)
@@ -389,7 +387,6 @@ class FilamentMotionPlayer(context: android.content.Context) : MotionPlayer {
                 else -> MotionMath.segmentMatrix(
                     part.from,
                     part.to,
-                    part.radius,
                     part.depth,
                     if (part.pulse) belly else 1f,
                 )
@@ -401,7 +398,8 @@ class FilamentMotionPlayer(context: android.content.Context) : MotionPlayer {
 
     private fun placeCamera() {
         val aspect = viewWidth.toDouble() / viewHeight.coerceAtLeast(1).toDouble()
-        val margin = clip?.let { MotionSampler.camera(it, MotionSampler.presetKey(defaultPreset)).margin } ?: 0.1f
+        val margin = clip?.let { MotionSampler.camera(it, MotionSampler.presetKey(defaultPreset)).margin }
+            ?: MotionSampler.CAMERA_MARGIN
         val tanHalf = tan(Math.toRadians(17.0))
         val halfY = bounds.y * 0.5 * (1.0 + margin)
         val halfX = max(bounds.x, bounds.z) * 0.5 * (1.0 + margin)
@@ -418,36 +416,10 @@ class FilamentMotionPlayer(context: android.content.Context) : MotionPlayer {
     }
 
     private fun computeBounds(current: MotionClip) {
-        val pose = MotionSampler.pose(skeleton, current, 0f)
-        var minX = Float.POSITIVE_INFINITY
-        var minY = 0f
-        var minZ = Float.POSITIVE_INFINITY
-        var maxX = Float.NEGATIVE_INFINITY
-        var maxY = 0.2f
-        var maxZ = Float.NEGATIVE_INFINITY
-        fun grow(point: Vec3, radius: Float) {
-            minX = min(minX, point.x - radius)
-            minY = min(minY, point.y - radius)
-            minZ = min(minZ, point.z - radius)
-            maxX = max(maxX, point.x + radius)
-            maxY = max(maxY, point.y + radius)
-            maxZ = max(maxZ, point.z + radius)
-        }
-        skeleton.joints.forEach { joint ->
-            val world = pose.joints[joint.name] ?: return@forEach
-            val radius = joint.radii?.let { max(it.x, max(it.y, it.z)) } ?: (joint.radius + 0.02f)
-            grow(world.position, radius)
-        }
-        current.props.filter { it.type == "chair" }.forEach { prop ->
-            grow(prop.position + Vec3(0f, prop.seatHeight + 0.3f, 0f), 0.45f)
-        }
-        if (minX == Float.POSITIVE_INFINITY) return
-        lookTarget = Vec3(
-            (minX + maxX) / 2f,
-            (minY + maxY) / 2f + (maxY - minY) * 0.05f,
-            (minZ + maxZ) / 2f,
-        )
-        bounds = Vec3(maxX - minX, maxY - minY, maxZ - minZ)
+        val box = MotionFraming.clipBounds(skeleton, current)
+        lookTarget = box.center
+        val size = box.size
+        bounds = Vec3(size.x, size.y.coerceAtLeast(0.2f), size.z)
     }
 
     private fun applyWorking(working: Set<String>) {
@@ -480,8 +452,10 @@ class FilamentMotionPlayer(context: android.content.Context) : MotionPlayer {
         }
     }
 
-    private fun buildBody(capsule: GpuMesh, sphere: GpuMesh) {
-        val children = skeleton.joints.groupBy { it.parent }
+    private fun buildBody(sphere: GpuMesh) {
+        MannequinBody.segments(skeleton).forEach { segment ->
+            bodyParts += segmentPart(segment)
+        }
         skeleton.joints.forEach { joint ->
             when {
                 joint.shape == "ellipsoid" || joint.name == "head" -> {
@@ -498,62 +472,44 @@ class FilamentMotionPlayer(context: android.content.Context) : MotionPlayer {
                         pulse = false,
                     )
                 }
-                joint.name in TORSO -> {
-                    val seg = TORSO.getValue(joint.name)
-                    bodyParts += segmentPart(capsule, joint.name, seg.first, seg.second, joint.radius, joint.depthScale, joint.name == "spine_lower")
+                joint.name in MannequinBody.LIMB_JOINTS -> {
+                    bodyParts += BodyPart(
+                        entity = makeEntity(sphere, bodyMat, cast = true),
+                        joint = joint.name,
+                        mode = MODE_SPHERE,
+                        from = Vec3(0f, 0f, 0f),
+                        to = Vec3(0f, 0f, 0f),
+                        radius = joint.radius,
+                        depth = 1f,
+                        radii = null,
+                        pulse = false,
+                    )
                 }
-                else -> {
-                    val child = children[joint.name]?.firstOrNull()
-                    val end = child?.offset ?: joint.end
-                    if (end != null && end.length() > 0.001f) {
-                        bodyParts += segmentPart(capsule, joint.name, Vec3(0f, 0f, 0f), end, joint.radius, joint.depthScale, false)
-                    }
-                }
-            }
-            if (joint.name in LIMBS) {
-                bodyParts += BodyPart(
-                    entity = makeEntity(sphere, bodyMat, cast = true),
-                    joint = joint.name,
-                    mode = MODE_SPHERE,
-                    from = Vec3(0f, 0f, 0f),
-                    to = Vec3(0f, 0f, 0f),
-                    radius = joint.radius,
-                    depth = 1f,
-                    radii = null,
-                    pulse = false,
-                )
             }
         }
-        bodyParts += segmentPart(
-            capsule,
-            "spine_upper",
-            Vec3(-0.145f, 0.185f, 0f),
-            Vec3(0.145f, 0.185f, 0f),
-            0.044f,
-            1f,
-            false,
-        )
     }
 
-    private fun segmentPart(
-        mesh: GpuMesh,
-        joint: String,
-        from: Vec3,
-        to: Vec3,
-        radius: Float,
-        depth: Float,
-        pulse: Boolean,
-    ) = BodyPart(
-        entity = makeEntity(mesh, bodyMat, cast = true),
-        joint = joint,
-        mode = MODE_CAPSULE,
-        from = from,
-        to = to,
-        radius = radius,
-        depth = depth,
-        radii = null,
-        pulse = pulse,
-    )
+    private fun segmentPart(segment: BodySegment): BodyPart {
+        val length = (segment.to - segment.from).length().coerceAtLeast(0.0001f)
+        val cylLen = MannequinGeometry.capsuleCylinderLength(length, segment.radius)
+        val mesh = MannequinGeometry.capsule(segment.radius, cylLen)
+        val reach = cylLen * 0.5f + segment.radius
+        val uploaded = upload(
+            mesh,
+            halfExtent(segment.radius * 1.05f, reach * 1.05f, segment.radius * 1.05f),
+        )
+        return BodyPart(
+            entity = makeEntity(uploaded, bodyMat, cast = true),
+            joint = segment.joint,
+            mode = MODE_CAPSULE,
+            from = segment.from,
+            to = segment.to,
+            radius = segment.radius,
+            depth = segment.depthScale,
+            radii = null,
+            pulse = segment.pulse,
+        )
+    }
 
     private fun buildChair(box: GpuMesh, cylinder: GpuMesh, propMat: MaterialInstance) {
         chairParts += ChairPart(makeEntity(box, propMat, cast = true), ChairPiece.SEAT, Vec3(0f, 0f, 0f))
@@ -743,16 +699,6 @@ class FilamentMotionPlayer(context: android.content.Context) : MotionPlayer {
         private const val CREAM_R = 244f / 255f
         private const val CREAM_G = 241f / 255f
         private const val CREAM_B = 235f / 255f
-        private val LIMBS = setOf(
-            "shoulder_l", "elbow_l", "wrist_l", "shoulder_r", "elbow_r", "wrist_r",
-            "hip_l", "knee_l", "ankle_l", "hip_r", "knee_r", "ankle_r",
-        )
-        private val TORSO = mapOf(
-            "pelvis" to (Vec3(0f, -0.04f, 0f) to Vec3(0f, 0.11f, 0f)),
-            "spine_lower" to (Vec3(0f, -0.01f, 0f) to Vec3(0f, 0.21f, 0f)),
-            "spine_upper" to (Vec3(0f, 0f, 0f) to Vec3(0f, 0.175f, 0f)),
-            "neck" to (Vec3(0f, -0.02f, 0f) to Vec3(0f, 0.055f, 0f)),
-        )
         private val initLock = Any()
 
         @Volatile
