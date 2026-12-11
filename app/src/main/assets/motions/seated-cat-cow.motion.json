@@ -1,0 +1,90 @@
+{
+  "format": "mp-motion",
+  "version": "1.0.0",
+  "id": "seated-cat-cow",
+  "name": "Seated cat-cow",
+  "category": "seated_core",
+  "bodyRegion": "core",
+  "skeleton": "mp-neutral-v1",
+  "duration": 6.0,
+  "fps": 60,
+  "loop": true,
+  "root": {
+    "keys": [[0, [0, 0.52, 0]]]
+  },
+  "base": {
+    "pelvis": [0, 0, 0],
+    "spine_lower": [0, 0, 0],
+    "spine_upper": [-3, 0, 0],
+    "neck": [3, 0, 0],
+    "head": [0, 0, 0],
+    "shoulder_l": [-36, 0, 6],
+    "elbow_l": [-24, 0, 0],
+    "shoulder_r": [-36, 0, -6],
+    "elbow_r": [-24, 0, 0],
+    "hip_l": [-90, 0, 6],
+    "knee_l": [90, 0, 0],
+    "ankle_l": [0, 0, 0],
+    "hip_r": [-90, 0, -6],
+    "knee_r": [90, 0, 0],
+    "ankle_r": [0, 0, 0]
+  },
+  "tracks": {
+    "pelvis": [[0, [0, 0, 0]], [1.5, [12, 0, 0]], [3, [0, 0, 0]], [4.5, [-12, 0, 0]], [6, [0, 0, 0]]],
+    "spine_lower": [[0, [0, 0, 0]], [1.5, [-10, 0, 0]], [3, [0, 0, 0]], [4.5, [18, 0, 0]], [6, [0, 0, 0]]],
+    "spine_upper": [[0, [-3, 0, 0]], [1.5, [-12, 0, 0]], [3, [-3, 0, 0]], [4.5, [20, 0, 0]], [6, [-3, 0, 0]]],
+    "neck": [[0, [3, 0, 0]], [1.5, [-10, 0, 0]], [3, [3, 0, 0]], [4.5, [14, 0, 0]], [6, [3, 0, 0]]]
+  },
+  "working": ["pelvis", "spine_lower", "spine_upper"],
+  "setup": ["Sit tall with hands resting on knees", "Feet flat, hip-width apart", "Sync motion with steady breaths"],
+  "form": ["Lift chest gently as you inhale", "Round mid-back as you exhale", "Keep head comfortable, no straining"],
+  "phases": [
+    {
+      "start": 0,
+      "end": 1.5,
+      "kind": "move",
+      "side": "both",
+      "breath": "inhale",
+      "cue": "Arch and lift chest, inhale",
+      "countsRep": true
+    },
+    {"start": 1.5, "end": 3, "kind": "return", "side": "both", "breath": "breathe", "cue": "Pass through neutral"},
+    {"start": 3, "end": 4.5, "kind": "move", "side": "both", "breath": "exhale", "cue": "Round mid-back, exhale"},
+    {"start": 4.5, "end": 6, "kind": "return", "side": "both", "breath": "inhale", "cue": "Return tall, inhale"}
+  ],
+  "props": [
+    {"type": "chair", "pos": [0, 0, -0.06], "seatHeight": 0.4}
+  ],
+  "camera": {
+    "default": "threeQuarter",
+    "presets": {
+      "front": {"azimuth": 0, "elevation": 5, "target": "chest", "margin": 0.1},
+      "side": {"azimuth": 90, "elevation": 5, "target": "chest", "margin": 0.1},
+      "threeQuarter": {"azimuth": 35, "elevation": 8, "target": "chest", "margin": 0.1}
+    }
+  },
+  "dose": {
+    "type": "reps",
+    "sets": [1, 2],
+    "reps": [8, 10],
+    "perSide": false,
+    "repsPerLoop": 1,
+    "tempo": "3-0-3-0",
+    "restSec": 45,
+    "rpe": [11, 13],
+    "v1": "8–10 reps"
+  },
+  "safety": {
+    "limits": ["H1"],
+    "flag": "ok",
+    "mealGapHours": 1,
+    "headAboveHeart": true,
+    "overhead": false,
+    "notes": "Gentle spinal flexion/extension; head stays above heart."
+  },
+  "review": {
+    "status": "reviewed",
+    "by": "3D Animator",
+    "date": "2026-12-11"
+  }
+}

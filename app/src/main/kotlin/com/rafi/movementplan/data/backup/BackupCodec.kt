@@ -8,6 +8,7 @@ import com.rafi.movementplan.data.db.WeeklyWalkTargetEntity
 import com.rafi.movementplan.data.db.WeightEntryEntity
 import org.json.JSONArray
 import org.json.JSONObject
+import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 
@@ -31,6 +32,17 @@ data class BackupDocument(
 object BackupCodec {
     const val FORMAT = "movement-plan-backup"
     const val VERSION = 1
+
+    /** SAF write mode that truncates an existing file instead of leaving a tail. */
+    const val WRITE_MODE = "wt"
+
+    fun readNotice(error: Throwable): String =
+        if (error is BackupFormatException) "That file isn't a Movement Plan backup."
+        else "Couldn't read the backup."
+
+    fun restoreNotice(error: Throwable): String =
+        if (error is BackupFormatException) "That file isn't a Movement Plan backup."
+        else "Couldn't restore the backup."
 
     fun encode(document: BackupDocument): String {
         val root = JSONObject()
@@ -109,7 +121,7 @@ object BackupCodec {
         walkSessionDefaultMin = json.optInt("walkSessionDefaultMin", 30),
         autoStepUp = json.optBoolean("autoStepUp", true),
         setupComplete = json.optBoolean("setupComplete", false),
-        planAnchorWeek = json.optionalString("planAnchorWeek"),
+        planAnchorWeek = json.optionalDate("planAnchorWeek"),
         v1LegacyDataCleared = json.optBoolean("v1LegacyDataCleared", false),
         lastBackupEpochMs = json.optionalLong("lastBackupEpochMs"),
     )
@@ -122,7 +134,7 @@ object BackupCodec {
     }
 
     private fun daily(json: JSONObject) = DailyRecordEntity(
-        localDate = json.requiredString("localDate"),
+        localDate = json.requireDate("localDate"),
         fasted = json.optBoolean("fasted", false),
         trainDone = json.optBoolean("trainDone", false),
         trainCompletedAtEpochMs = json.optionalLong("trainCompletedAtEpochMs"),
@@ -138,7 +150,7 @@ object BackupCodec {
 
     private fun weight(json: JSONObject) = WeightEntryEntity(
         id = json.optLong("id", 0),
-        localDate = json.requiredString("localDate"),
+        localDate = json.requireDate("localDate"),
         recordedAtEpochMs = json.requiredLong("recordedAtEpochMs"),
         weightKg = json.requiredDouble("weightKg"),
         source = json.optString("source", "MANUAL"),
@@ -154,7 +166,7 @@ object BackupCodec {
 
     private fun walk(json: JSONObject) = WalkSessionEntity(
         id = json.optLong("id", 0),
-        localDate = json.requiredString("localDate"),
+        localDate = json.requireDate("localDate"),
         recordedAtEpochMs = json.requiredLong("recordedAtEpochMs"),
         minutes = json.optInt("minutes", 0),
         source = json.optString("source", "MANUAL"),
@@ -166,7 +178,7 @@ object BackupCodec {
     }
 
     private fun week(json: JSONObject) = WeeklyWalkTargetEntity(
-        weekStart = json.requiredString("weekStart"),
+        weekStart = json.requireDate("weekStart"),
         targetMin = json.optInt("targetMin", 90),
     )
 
@@ -211,6 +223,25 @@ object BackupCodec {
 
     private fun JSONObject.optionalInt(name: String): Int? =
         if (!has(name) || isNull(name)) null else getInt(name)
+
+    private val isoDate = Regex("""\d{4}-\d{2}-\d{2}""")
+
+    private fun JSONObject.requireDate(name: String): String = parseDate(requiredString(name), name)
+
+    private fun JSONObject.optionalDate(name: String): String? {
+        val value = optionalString(name) ?: return null
+        return parseDate(value, name)
+    }
+
+    private fun parseDate(value: String, name: String): String {
+        if (!isoDate.matches(value)) throw BackupFormatException("Bad date $name")
+        try {
+            LocalDate.parse(value)
+        } catch (_: Exception) {
+            throw BackupFormatException("Bad date $name")
+        }
+        return value
+    }
 
     private fun JSONObject.requiredString(name: String): String {
         val value = optionalString(name)

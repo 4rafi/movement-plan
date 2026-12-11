@@ -1,0 +1,81 @@
+{
+  "format": "mp-motion",
+  "version": "1.0.0",
+  "id": "seated-rotation",
+  "name": "Seated torso rotation",
+  "category": "seated_core",
+  "bodyRegion": "core",
+  "skeleton": "mp-neutral-v1",
+  "duration": 8.0,
+  "fps": 60,
+  "loop": true,
+  "root": {
+    "keys": [[0, [0, 0.52, 0]]]
+  },
+  "base": {
+    "pelvis": [0, 0, 0],
+    "spine_lower": [0, 0, 0],
+    "spine_upper": [-3, 0, 0],
+    "neck": [3, 0, 0],
+    "head": [0, 0, 0],
+    "shoulder_l": [-24, -48, 8],
+    "elbow_l": [-105, 0, 0],
+    "shoulder_r": [-24, 48, -8],
+    "elbow_r": [-105, 0, 0],
+    "hip_l": [-90, 0, 6],
+    "knee_l": [90, 0, 0],
+    "ankle_l": [0, 0, 0],
+    "hip_r": [-90, 0, -6],
+    "knee_r": [90, 0, 0],
+    "ankle_r": [0, 0, 0]
+  },
+  "tracks": {
+    "spine_lower": [[0, [0, 0, 0]], [2, [0, 18, 0]], [4, [0, 0, 0]], [6, [0, -18, 0]], [8, [0, 0, 0]]],
+    "spine_upper": [[0, [-3, 0, 0]], [2, [-3, 22, 0]], [4, [-3, 0, 0]], [6, [-3, -22, 0]], [8, [-3, 0, 0]]],
+    "neck": [[0, [3, 0, 0]], [2, [3, 6, 0]], [4, [3, 0, 0]], [6, [3, -6, 0]], [8, [3, 0, 0]]]
+  },
+  "working": ["spine_lower", "spine_upper"],
+  "setup": ["Sit tall, hips square and grounded", "Cross arms comfortably over chest", "Feet flat, hip-width apart"],
+  "form": ["Rotate from the ribs, not hips", "Move smoothly, no bouncing", "Keep spine tall"],
+  "phases": [
+    {"start": 0, "end": 2, "kind": "move", "side": "left", "breath": "exhale", "cue": "Rotate ribs left, exhale", "countsRep": true},
+    {"start": 2, "end": 4, "kind": "return", "side": "left", "breath": "inhale", "cue": "Return to center, inhale"},
+    {"start": 4, "end": 6, "kind": "move", "side": "right", "breath": "exhale", "cue": "Rotate ribs right, exhale", "countsRep": true},
+    {"start": 6, "end": 8, "kind": "return", "side": "right", "breath": "inhale", "cue": "Return to center, inhale"}
+  ],
+  "props": [
+    {"type": "chair", "pos": [0, 0, -0.06], "seatHeight": 0.4}
+  ],
+  "camera": {
+    "default": "threeQuarter",
+    "presets": {
+      "front": {"azimuth": 0, "elevation": 5, "target": "chest", "margin": 0.1},
+      "side": {"azimuth": 90, "elevation": 5, "target": "chest", "margin": 0.1},
+      "threeQuarter": {"azimuth": 35, "elevation": 8, "target": "chest", "margin": 0.1}
+    }
+  },
+  "dose": {
+    "type": "reps",
+    "sets": [1, 2],
+    "reps": [8, 10],
+    "perSide": true,
+    "repsPerLoop": 1,
+    "tempo": "2-0-2-0",
+    "restSec": 60,
+    "rpe": [11, 13],
+    "v1": "8–10 per side"
+  },
+  "safety": {
+    "limits": ["H1"],
+    "flag": "ok",
+    "mealGapHours": 1,
+    "headAboveHeart": true,
+    "overhead": false,
+    "notes": "Normal v1 variation (per Rafi, 2026-12-11). Hips stay square, smooth 40° thoracic/lumbar rotation."
+  },
+  "review": {
+    "status": "reviewed",
+    "by": "3D Animator",
+    "date": "2026-12-11"
+  }
+}

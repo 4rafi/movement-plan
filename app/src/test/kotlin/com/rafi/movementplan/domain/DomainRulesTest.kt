@@ -145,6 +145,21 @@ class DomainRulesTest {
     }
 
     @Test
+    fun walkRampRequiresGenuinelyConsecutiveWeeks() {
+        val first = week("2026-11-09", 90, 90)
+        val skipped = week("2026-11-23", 90, 100)
+        assertEquals(1, WalkRamp.trailingMetAt(90, listOf(first, skipped)))
+        assertEquals(90, WalkRamp.nextTarget(90, true, listOf(first, skipped)))
+        val pair = listOf(first, week("2026-11-16", 90, 95))
+        assertEquals(2, WalkRamp.trailingMetAt(90, pair))
+        assertEquals(105, WalkRamp.nextTarget(90, true, pair))
+        val recordedMiss = listOf(first, week("2026-11-16", 90, 10), skipped)
+        assertEquals(1, WalkRamp.trailingMetAt(90, recordedMiss))
+        val olderGap = listOf(week("2026-11-02", 90, 90), week("2026-11-16", 90, 90), week("2026-11-23", 90, 95))
+        assertEquals(2, WalkRamp.trailingMetAt(90, olderGap))
+    }
+
+    @Test
     fun stepChipAndCopyFollowTheCurrentTarget() {
         assertEquals(1, WalkRamp.stepWeekIndex(0))
         assertEquals(2, WalkRamp.stepWeekIndex(1))

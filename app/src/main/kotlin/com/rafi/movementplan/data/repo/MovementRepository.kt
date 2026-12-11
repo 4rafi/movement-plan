@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import androidx.room.withTransaction
+import java.io.IOException
 import java.time.Instant
 import java.time.LocalDate
 import java.time.OffsetDateTime
@@ -366,20 +367,25 @@ class MovementRepository(
     suspend fun exportTo(uri: Uri, now: Instant = clock()) {
         val json = BackupCodec.encode(backupDocument(now))
         BackupCodec.decode(json)
-        val stream = context.contentResolver.openOutputStream(uri)
-            ?: error("Could not open the backup file")
+        val stream = context.contentResolver.openOutputStream(uri, BackupCodec.WRITE_MODE)
+            ?: throw IOException("Could not open the backup file")
         stream.use { it.write(json.toByteArray(Charsets.UTF_8)) }
         recordBackup(now)
     }
 
     fun readBackup(uri: Uri): BackupDocument {
-        val text = context.contentResolver.openInputStream(uri)?.use { stream ->
-            stream.readBytes().toString(Charsets.UTF_8)
-        } ?: throw com.rafi.movementplan.data.backup.BackupFormatException("Could not read the file")
+        val text = try {
+            val stream = context.contentResolver.openInputStream(uri)
+                ?: throw IOException("Could not open the backup file")
+            stream.use { it.readBytes().toString(Charsets.UTF_8) }
+        } catch (error: Exception) {
+            throw IOException("Could not read the backup file", error)
+        }
         return BackupCodec.decode(text)
     }
 
-    suspend fun restore(document: BackupDocument) {
+    /** Replaces the database under the write lock, then refreshes the widget. */
+    suspend fun restore(document: BackupDocument) = locked {
         BackupCodec.decode(BackupCodec.encode(document))
         db.withTransaction {
             db.weights().clear()
@@ -400,10 +406,20 @@ class MovementRepository(
                     "INSERT INTO sqlite_sequence(name, seq) SELECT '$table', IFNULL(MAX(id), 0) FROM $table",
                 )
             }
+            restoreFault?.invoke()
         }
     }
 
     private suspend fun recordBackup(at: Instant) = mutate {
         it.copy(lastBackupEpochMs = at.toEpochMilli())
+    }
+
+    companion object {
+        /**
+         * Test hook. When set, it runs inside the restore transaction after the
+         * writes so a thrown exception proves the whole restore rolls back.
+         */
+        @Volatile
+        var restoreFault: (() -> Unit)? = null
     }
 }

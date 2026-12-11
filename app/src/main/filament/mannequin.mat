@@ -1,0 +1,20 @@
+// Compiled with Filament 1.56.0 matc:
+//   matc -p mobile -a opengl -l 1 -S -o mannequin.filamat mannequin.mat
+material {
+    name : MannequinMatte,
+    shadingModel : lit,
+    parameters : [
+        { type : float3, name : baseColor },
+        { type : float, name : roughness }
+    ]
+}
+
+fragment {
+    void material(inout MaterialInputs material) {
+        prepareMaterial(material);
+        material.baseColor.rgb = materialParams.baseColor;
+        material.metallic = 0.0;
+        material.roughness = materialParams.roughness;
+        material.reflectance = 0.2;
+    }
+}

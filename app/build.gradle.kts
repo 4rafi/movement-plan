@@ -18,8 +18,13 @@ android {
         applicationId = "com.rafi.movementplan"
         minSdk = 36
         targetSdk = 36
-        versionCode = 9
-        versionName = "2.1.0"
+        versionCode = 10
+        versionName = "2.2.0"
+        // Filament's native libs are about 2.7 MB for arm64. Shipping every ABI
+        // would add roughly 10 MB, past the v2.2 size budget. The phone is arm64.
+        ndk {
+            abiFilters += listOf("arm64-v8a")
+        }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -46,6 +51,7 @@ android {
         }
         release {
             signingConfig = signingConfigs.getByName("debug")
+            // R8 stays on. Filament JNI classes are kept in proguard-rules.pro.
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -68,6 +74,12 @@ android {
     testOptions {
         unitTests.isIncludeAndroidResources = true
         unitTests.isReturnDefaultValues = true
+    }
+
+    packaging {
+        jniLibs {
+            excludes += setOf("**/libgltfio-jni.so")
+        }
     }
 
     sourceSets {
@@ -106,6 +118,12 @@ dependencies {
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
     implementation(libs.coroutines.android)
+    implementation(libs.filament.android)
+    // Utils is part of the player spec. gltfio comes with it and is unused:
+    // the mannequin is procedural, and that .so alone is about 4.7 MB.
+    implementation(libs.filament.utils.android) {
+        exclude(group = "com.google.android.filament", module = "gltfio-android")
+    }
     ksp(libs.room.compiler)
 
     debugImplementation(libs.compose.ui.tooling)

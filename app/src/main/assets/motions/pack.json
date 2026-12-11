@@ -1,0 +1,115 @@
+{
+  "format": "mp-motion-pack",
+  "version": "1.0.0",
+  "packId": "seated-core-v2.2",
+  "generated": "2026-12-11",
+  "skeletons": [
+    {
+      "id": "mp-neutral-v1",
+      "version": "1.0.0",
+      "file": "skeletons/mp-neutral-v1.json",
+      "sha256": "2eaf14a387f1e3922bb9df48ed53b8d8fb339cefb6f4f7563694383de1e0959f"
+    }
+  ],
+  "motions": [
+    {
+      "id": "abdominal-bracing",
+      "name": "Abdominal bracing",
+      "category": "seated_core",
+      "version": "1.0.0",
+      "file": "abdominal-bracing.motion.json",
+      "bytes": 2694,
+      "sha256": "e27ac59f779fbaaef605055fef58b864ed9269c0bfdb3f703a174a992216f20e"
+    },
+    {
+      "id": "pelvic-tilt",
+      "name": "Pelvic tilt",
+      "category": "seated_core",
+      "version": "1.0.0",
+      "file": "pelvic-tilt.motion.json",
+      "bytes": 2705,
+      "sha256": "fb374f71974f9f201eca963f2d9d4234704d7ecd89a86e68a6dda54db59b73d8"
+    },
+    {
+      "id": "seated-marching",
+      "name": "Seated marching",
+      "category": "seated_core",
+      "version": "1.0.0",
+      "file": "seated-marching.motion.json",
+      "bytes": 3085,
+      "sha256": "8dcfe453b80dc7e682fd82574ab5497fd66c23a200284a888a1b4a0517223687"
+    },
+    {
+      "id": "seated-knee-lift",
+      "name": "Seated knee raise",
+      "category": "seated_core",
+      "version": "1.0.0",
+      "file": "seated-knee-lift.motion.json",
+      "bytes": 3687,
+      "sha256": "cbe61326feed2e35c496f8398cfe26f9d73514be691ada188971d9fa37e09e1f"
+    },
+    {
+      "id": "seated-rotation",
+      "name": "Seated torso rotation",
+      "category": "seated_core",
+      "version": "1.0.0",
+      "file": "seated-rotation.motion.json",
+      "bytes": 2789,
+      "sha256": "775ac6688c0fac95ee80b976cc6371f35fff129fcf0342f59a9a0702058f0ffe"
+    },
+    {
+      "id": "seated-side-bend",
+      "name": "Seated side bend",
+      "category": "seated_core",
+      "version": "1.0.0",
+      "file": "seated-side-bend.motion.json",
+      "bytes": 3044,
+      "sha256": "d6c1d8a39e09563a88cbc2c0a33b146bc8242f12a524508e730363ac5d5503a0"
+    },
+    {
+      "id": "seated-cat-cow",
+      "name": "Seated cat-cow",
+      "category": "seated_core",
+      "version": "1.0.0",
+      "file": "seated-cat-cow.motion.json",
+      "bytes": 2905,
+      "sha256": "1b818afc85bb17ce49b00b5053308f4027993161c74d1479c5a5b4de6d7e9d95"
+    },
+    {
+      "id": "chair-bird-dog",
+      "name": "Chair bird dog",
+      "category": "seated_core",
+      "version": "1.0.0",
+      "file": "chair-bird-dog.motion.json",
+      "bytes": 4072,
+      "sha256": "bf3d902331899c13a10b013851bad4e3c5750c7548b082d06fd9b6a4b810af3d"
+    },
+    {
+      "id": "sit-to-stand",
+      "name": "Sit-to-stand",
+      "category": "seated_core",
+      "version": "1.0.0",
+      "file": "sit-to-stand.motion.json",
+      "bytes": 4658,
+      "sha256": "0661622fab918f918a49b752a0b8374b30ae8e0dd4856ed5194a135aa70ef0ef"
+    },
+    {
+      "id": "single-leg-stance",
+      "name": "Single-leg stance",
+      "category": "seated_core",
+      "version": "1.0.0",
+      "file": "single-leg-stance.motion.json",
+      "bytes": 3726,
+      "sha256": "60ed4f8227ab100c0eaafc2650d8bbcbaff9f3b4adb39f914842a19ae8624fa3"
+    },
+    {
+      "id": "weight-shifts",
+      "name": "Weight shifts",
+      "category": "seated_core",
+      "version": "1.0.0",
+      "file": "weight-shifts.motion.json",
+      "bytes": 2987,
+      "sha256": "730b9a1b76b9f627cfd2de118d76109960adb6c50099be9e7888d6382b153a9d"
+    }
+  ]
+}

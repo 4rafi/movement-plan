@@ -1,0 +1,81 @@
+{
+  "format": "mp-motion",
+  "version": "1.0.0",
+  "id": "pelvic-tilt",
+  "name": "Pelvic tilt",
+  "category": "seated_core",
+  "bodyRegion": "core",
+  "skeleton": "mp-neutral-v1",
+  "duration": 6.0,
+  "fps": 60,
+  "loop": true,
+  "root": {
+    "keys": [[0, [0, 0.52, 0]]]
+  },
+  "base": {
+    "pelvis": [0, 0, 0],
+    "spine_lower": [0, 0, 0],
+    "spine_upper": [-3, 0, 0],
+    "neck": [3, 0, 0],
+    "head": [0, 0, 0],
+    "shoulder_l": [-22, 0, 10],
+    "elbow_l": [-35, 0, 0],
+    "shoulder_r": [-22, 0, -10],
+    "elbow_r": [-35, 0, 0],
+    "hip_l": [-90, 0, 6],
+    "knee_l": [90, 0, 0],
+    "ankle_l": [0, 0, 0],
+    "hip_r": [-90, 0, -6],
+    "knee_r": [90, 0, 0],
+    "ankle_r": [0, 0, 0]
+  },
+  "tracks": {
+    "pelvis": [[0, [0, 0, 0]], [1.5, [-12, 0, 0]], [3, [0, 0, 0]], [4.5, [12, 0, 0]], [6, [0, 0, 0]]],
+    "spine_lower": [[0, [0, 0, 0]], [1.5, [10, 0, 0]], [3, [0, 0, 0]], [4.5, [-10, 0, 0]], [6, [0, 0, 0]]],
+    "spine_upper": [[0, [-3, 0, 0]], [1.5, [-8, 0, 0]], [3, [-3, 0, 0]], [4.5, [4, 0, 0]], [6, [-3, 0, 0]]]
+  },
+  "working": ["pelvis", "spine_lower"],
+  "setup": ["Sit tall near front of chair", "Hands resting on thighs", "Feet flat, hip-width apart"],
+  "form": ["Move smoothly from the pelvis", "Keep head and shoulders quiet", "Slow, controlled rock"],
+  "phases": [
+    {"start": 0, "end": 1.5, "kind": "move", "side": "both", "breath": "exhale", "cue": "Tuck pelvis back, exhale", "countsRep": true},
+    {"start": 1.5, "end": 3, "kind": "return", "side": "both", "breath": "inhale", "cue": "Return to neutral"},
+    {"start": 3, "end": 4.5, "kind": "move", "side": "both", "breath": "inhale", "cue": "Rock pelvis forward, inhale"},
+    {"start": 4.5, "end": 6, "kind": "return", "side": "both", "breath": "exhale", "cue": "Return to neutral"}
+  ],
+  "props": [
+    {"type": "chair", "pos": [0, 0, -0.06], "seatHeight": 0.4}
+  ],
+  "camera": {
+    "default": "threeQuarter",
+    "presets": {
+      "front": {"azimuth": 0, "elevation": 5, "target": "chest", "margin": 0.1},
+      "side": {"azimuth": 90, "elevation": 5, "target": "chest", "margin": 0.1},
+      "threeQuarter": {"azimuth": 35, "elevation": 8, "target": "chest", "margin": 0.1}
+    }
+  },
+  "dose": {
+    "type": "reps",
+    "sets": [1, 2],
+    "reps": [8, 12],
+    "perSide": false,
+    "repsPerLoop": 1,
+    "tempo": "1.5-0-1.5-0",
+    "restSec": 45,
+    "rpe": [11, 13],
+    "v1": "8–12 slow reps"
+  },
+  "safety": {
+    "limits": ["H1"],
+    "flag": "ok",
+    "mealGapHours": 1,
+    "headAboveHeart": true,
+    "overhead": false,
+    "notes": "Small, unloaded pelvic motion with steady breathing."
+  },
+  "review": {
+    "status": "reviewed",
+    "by": "3D Animator",
+    "date": "2026-12-11"
+  }
+}

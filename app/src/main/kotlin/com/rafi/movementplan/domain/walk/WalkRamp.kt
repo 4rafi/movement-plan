@@ -1,5 +1,7 @@
 package com.rafi.movementplan.domain.walk
 
+import java.time.LocalDate
+
 /**
  * Walk target ramp. Starts at 90 minutes a week, adds 15 after two consecutive
  * weeks at or above each week's own stored target, and stops at 150.
@@ -33,11 +35,24 @@ object WalkRamp {
         return (currentTarget + STEP_MIN).coerceAtMost(CAP_MIN)
     }
 
-    /** How many of the most recent completed weeks were met at [currentTarget]. */
+    /**
+     * How many of the most recent completed weeks were met at [currentTarget].
+     * A missing week (a gap of more than 7 days) breaks the run, so two good
+     * weeks with a skipped week between them do not count as consecutive.
+     */
     fun trailingMetAt(currentTarget: Int, weeksOldestFirst: List<CompletedWeek>): Int {
+        val ordered = weeksOldestFirst.sortedBy { it.weekStart }
         var count = 0
-        for (week in weeksOldestFirst.asReversed()) {
-            if (week.met && week.targetMin == currentTarget) count++ else break
+        var previous: LocalDate? = null
+        for (week in ordered.asReversed()) {
+            val start = runCatching { LocalDate.parse(week.weekStart) }.getOrNull() ?: break
+            if (previous != null && start != previous.minusDays(7)) break
+            if (week.met && week.targetMin == currentTarget) {
+                count++
+                previous = start
+            } else {
+                break
+            }
         }
         return count
     }
