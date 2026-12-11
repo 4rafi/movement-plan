@@ -18,7 +18,6 @@
 
 # Filament looks up JNI classes by name. R8 must not strip or rename them.
 -keep class com.google.android.filament.** { *; }
--keep class com.google.android.filament.utils.** { *; }
 -keepclasseswithmembernames,includedescriptorclasses class * {
     native <methods>;
 }

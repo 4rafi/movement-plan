@@ -165,7 +165,10 @@ class FilamentMotionPlayer(context: android.content.Context) : MotionPlayer {
                 override fun onDetachedFromSurface() {
                     val chain = swapChain ?: return
                     swapChain = null
-                    if (!released) engine.destroySwapChain(chain)
+                    if (!released) {
+                        engine.destroySwapChain(chain)
+                        engine.flushAndWait()
+                    }
                 }
 
                 override fun onResized(width: Int, height: Int) {

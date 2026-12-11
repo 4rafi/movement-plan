@@ -76,12 +76,6 @@ android {
         unitTests.isReturnDefaultValues = true
     }
 
-    packaging {
-        jniLibs {
-            excludes += setOf("**/libgltfio-jni.so")
-        }
-    }
-
     sourceSets {
         // MigrationTestHelper reads the exported schema from assets. Unit tests
         // package the debug source set, so the schema is available there and in
@@ -119,11 +113,6 @@ dependencies {
     implementation(libs.room.ktx)
     implementation(libs.coroutines.android)
     implementation(libs.filament.android)
-    // Utils is part of the player spec. gltfio comes with it and is unused:
-    // the mannequin is procedural, and that .so alone is about 4.7 MB.
-    implementation(libs.filament.utils.android) {
-        exclude(group = "com.google.android.filament", module = "gltfio-android")
-    }
     ksp(libs.room.compiler)
 
     debugImplementation(libs.compose.ui.tooling)

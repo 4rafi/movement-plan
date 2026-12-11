@@ -2,6 +2,7 @@ package com.rafi.movementplan.data.repo
 
 import android.content.Context
 import android.net.Uri
+import androidx.annotation.VisibleForTesting
 import com.rafi.movementplan.data.backup.BackupCodec
 import com.rafi.movementplan.data.backup.BackupDocument
 import com.rafi.movementplan.data.db.AppDatabase
@@ -420,6 +421,7 @@ class MovementRepository(
          * writes so a thrown exception proves the whole restore rolls back.
          */
         @Volatile
-        var restoreFault: (() -> Unit)? = null
+        @VisibleForTesting
+        internal var restoreFault: (() -> Unit)? = null
     }
 }
