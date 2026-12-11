@@ -45,6 +45,7 @@ data class ExerciseRow(
     val title: String,
     val dose: String,
     val body: String,
+    val exerciseId: String? = null,
 )
 
 data class NoteCard(val title: String, val body: String)
@@ -56,6 +57,7 @@ data class TrainModel(
     val exercises: List<ExerciseRow>,
     val library: List<ExerciseRow>,
     val notes: List<NoteCard>,
+    val seatedCore: Boolean = false,
 )
 
 data class TrackEntry(
@@ -228,6 +230,7 @@ object Present {
             exercises = exercises,
             library = library,
             notes = notes,
+            seatedCore = category == "seated_core",
         )
     }
 
@@ -408,7 +411,8 @@ object Present {
     private fun PlanItemEntity.toRow() = ExerciseRow(
         id = id,
         title = title,
-        dose = reps ?: (holdSec?.let { "${it}s" } ?: ""),
+        dose = listOfNotNull(reps, tempo).filter { it.isNotBlank() }.joinToString(" · "),
         body = body,
+        exerciseId = exerciseId,
     )
 }

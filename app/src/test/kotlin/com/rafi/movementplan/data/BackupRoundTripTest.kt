@@ -7,6 +7,7 @@ import com.rafi.movementplan.data.backup.BackupCodec
 import com.rafi.movementplan.data.backup.BackupFormatException
 import com.rafi.movementplan.data.db.AppDatabase
 import com.rafi.movementplan.data.repo.MovementRepository
+import com.rafi.movementplan.data.repo.WidgetRefresh
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -73,6 +74,129 @@ class BackupRoundTripTest {
         db.close()
     }
 
+    @Test
+    fun malformedDatesAreRejectedAndDoNotCrashRestore() = runBlocking {
+        assertThrows(BackupFormatException::class.java) {
+            BackupCodec.decode(minimalBackup(weightDate = "2026-02-31"))
+        }
+        assertThrows(BackupFormatException::class.java) {
+            BackupCodec.decode(minimalBackup(weightDate = "yesterday"))
+        }
+        assertThrows(BackupFormatException::class.java) {
+            BackupCodec.decode(minimalBackup(week = "2026-13-01"))
+        }
+        assertThrows(BackupFormatException::class.java) {
+            BackupCodec.decode(minimalBackup(planAnchor = "not-a-date"))
+        }
+        val decoded = BackupCodec.decode(minimalBackup())
+        assertEquals("2026-11-23", decoded.settings.planAnchorWeek)
+        assertEquals("2026-12-01", decoded.dailyRecords.single().localDate)
+
+        val db = database()
+        val repo = repo(db, ZoneId.of("UTC"), Instant.parse("2026-12-01T09:00:00Z"))
+        repo.prepare(LocalDate.parse("2026-12-01"))
+        repo.logWeight("2026-12-01", 72.4)
+        val before = db.weights().all()
+        val bad = repo.backupDocument().let { document ->
+            document.copy(settings = document.settings.copy(planAnchorWeek = "2026-02-31"))
+        }
+        assertThrows(BackupFormatException::class.java) {
+            runBlocking { repo.restore(bad) }
+        }
+        assertEquals(before, db.weights().all())
+        db.close()
+    }
+
+    @Test
+    fun failedRestoreRollsBackAndSkipsTheWidgetRefresh() = runBlocking {
+        var refreshes = 0
+        val db = database()
+        val repo = repo(
+            db,
+            ZoneId.of("UTC"),
+            Instant.parse("2026-12-01T09:00:00Z"),
+            WidgetRefresh { refreshes++ },
+        )
+        repo.prepare(LocalDate.parse("2026-12-01"))
+        repo.logWeight("2026-12-01", 72.4)
+        val beforeWeights = db.weights().all()
+        val beforeSettings = db.settings().get()
+        val beforeRefresh = refreshes
+        val document = repo.backupDocument().let { snapshot ->
+            snapshot.copy(
+                weightEntries = snapshot.weightEntries.map { it.copy(weightKg = 50.0) },
+            )
+        }
+        MovementRepository.restoreFault = { error("injected failure") }
+        try {
+            assertThrows(IllegalStateException::class.java) {
+                runBlocking { repo.restore(document) }
+            }
+        } finally {
+            MovementRepository.restoreFault = null
+        }
+        assertEquals(beforeWeights, db.weights().all())
+        assertEquals(beforeSettings, db.settings().get())
+        assertEquals(beforeRefresh, refreshes)
+        assertTrue(db.weights().all().none { it.weightKg == 50.0 })
+        db.close()
+    }
+
+    @Test
+    fun aSuccessfulRestoreRefreshesTheWidgetImmediately() = runBlocking {
+        var refreshes = 0
+        val db = database()
+        val repo = repo(
+            db,
+            ZoneId.of("UTC"),
+            Instant.parse("2026-12-01T09:00:00Z"),
+            WidgetRefresh { refreshes++ },
+        )
+        repo.prepare(LocalDate.parse("2026-12-01"))
+        val before = refreshes
+        repo.restore(repo.backupDocument())
+        assertTrue(refreshes > before)
+        db.close()
+    }
+
+    @Test
+    fun readFailuresAreNotReportedAsABadBackup() {
+        val db = database()
+        val repo = repo(db, ZoneId.of("UTC"), Instant.parse("2026-12-01T09:00:00Z"))
+        assertThrows(java.io.IOException::class.java) {
+            repo.readBackup(android.net.Uri.parse("content://com.rafi.movementplan.missing/backup.json"))
+        }
+        assertEquals(
+            "That file isn't a Movement Plan backup.",
+            BackupCodec.readNotice(BackupFormatException("bad")),
+        )
+        assertEquals("Couldn't read the backup.", BackupCodec.readNotice(java.io.IOException("io")))
+        assertEquals("Couldn't restore the backup.", BackupCodec.restoreNotice(java.io.IOException("io")))
+        assertEquals("wt", BackupCodec.WRITE_MODE)
+        db.close()
+    }
+
+    private fun minimalBackup(
+        planAnchor: String? = "2026-11-23",
+        weightDate: String = "2026-12-01",
+        week: String = "2026-11-23",
+    ): String {
+        val anchor = if (planAnchor == null) "null" else "\"$planAnchor\""
+        return """
+            {
+              "format":"movement-plan-backup",
+              "version":1,
+              "exportedAt":"2026-12-01T16:50:00Z",
+              "settings":{"planAnchorWeek":$anchor,"heightCm":172},
+              "dailyRecords":[{"localDate":"$weightDate","fasted":false,"trainDone":false}],
+              "weightEntries":[],
+              "walkSessions":[],
+              "planItems":[],
+              "weeklyWalkTargets":[{"weekStart":"$week","targetMin":90}]
+            }
+        """.trimIndent()
+    }
+
     private fun database(): AppDatabase {
         val context = ApplicationProvider.getApplicationContext<Context>()
         return Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java)
@@ -80,10 +204,15 @@ class BackupRoundTripTest {
             .build()
     }
 
-    private fun repo(db: AppDatabase, zone: ZoneId, clock: Instant) = MovementRepository(
+    private fun repo(
+        db: AppDatabase,
+        zone: ZoneId,
+        clock: Instant,
+        refresh: WidgetRefresh = WidgetRefresh { },
+    ) = MovementRepository(
         ApplicationProvider.getApplicationContext(),
         db,
-        widgetRefresh = {},
+        widgetRefresh = refresh,
         zone = zone,
         clock = { clock },
     )

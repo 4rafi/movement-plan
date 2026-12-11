@@ -1,0 +1,542 @@
+{
+  "format": "mp-skeleton",
+  "version": "1.0.0",
+  "id": "mp-neutral-v1",
+  "build": "neutral",
+  "units": {
+    "length": "m",
+    "angle": "deg"
+  },
+  "axes": {
+    "up": "+Y",
+    "facing": "+Z",
+    "left": "+X",
+    "handedness": "right"
+  },
+  "rotation": {
+    "type": "euler",
+    "order": "XYZ-intrinsic",
+    "note": "Local rotation relative to the rest pose, R = Rx * Ry * Rz. Right-hand rule. All joints have zero rotation in the rest pose."
+  },
+  "restPose": "Standing tall, arms hanging at the sides, palms facing in, feet hip-width, toes forward.",
+  "rootJoint": "pelvis",
+  "rootRestPosition": [
+    0,
+    0.95,
+    0
+  ],
+  "joints": [
+    {
+      "name": "pelvis",
+      "parent": null,
+      "offset": [
+        0,
+        0.95,
+        0
+      ],
+      "radius": 0.115,
+      "limits": {
+        "x": [
+          -20,
+          20
+        ],
+        "y": [
+          -15,
+          15
+        ],
+        "z": [
+          -10,
+          10
+        ]
+      },
+      "shape": "capsule",
+      "depthScale": 0.72
+    },
+    {
+      "name": "spine_lower",
+      "parent": "pelvis",
+      "offset": [
+        0,
+        0.1,
+        0
+      ],
+      "radius": 0.112,
+      "limits": {
+        "x": [
+          -15,
+          30
+        ],
+        "y": [
+          -20,
+          20
+        ],
+        "z": [
+          -20,
+          20
+        ]
+      },
+      "depthScale": 0.72
+    },
+    {
+      "name": "spine_upper",
+      "parent": "spine_lower",
+      "offset": [
+        0,
+        0.2,
+        0
+      ],
+      "radius": 0.118,
+      "limits": {
+        "x": [
+          -15,
+          25
+        ],
+        "y": [
+          -25,
+          25
+        ],
+        "z": [
+          -15,
+          15
+        ]
+      },
+      "depthScale": 0.72
+    },
+    {
+      "name": "neck",
+      "parent": "spine_upper",
+      "offset": [
+        0,
+        0.23,
+        0
+      ],
+      "radius": 0.042,
+      "limits": {
+        "x": [
+          -30,
+          40
+        ],
+        "y": [
+          -45,
+          45
+        ],
+        "z": [
+          -20,
+          20
+        ]
+      }
+    },
+    {
+      "name": "head",
+      "parent": "neck",
+      "offset": [
+        0,
+        0.06,
+        0
+      ],
+      "radius": 0.155,
+      "end": [
+        0,
+        0.25,
+        0
+      ],
+      "limits": {
+        "x": [
+          -20,
+          20
+        ],
+        "y": [
+          -30,
+          30
+        ],
+        "z": [
+          -15,
+          15
+        ]
+      },
+      "shape": "ellipsoid",
+      "radii": [
+        0.165,
+        0.165,
+        0.158
+      ]
+    },
+    {
+      "name": "shoulder_l",
+      "parent": "spine_upper",
+      "offset": [
+        0.16,
+        0.19,
+        0
+      ],
+      "radius": 0.04,
+      "limits": {
+        "x": [
+          -160,
+          45
+        ],
+        "y": [
+          -70,
+          70
+        ],
+        "z": [
+          -20,
+          150
+        ]
+      }
+    },
+    {
+      "name": "elbow_l",
+      "parent": "shoulder_l",
+      "offset": [
+        0,
+        -0.25,
+        0
+      ],
+      "radius": 0.036,
+      "limits": {
+        "x": [
+          -145,
+          0
+        ],
+        "y": [
+          -80,
+          80
+        ],
+        "z": [
+          -5,
+          5
+        ]
+      }
+    },
+    {
+      "name": "wrist_l",
+      "parent": "elbow_l",
+      "offset": [
+        0,
+        -0.22,
+        0
+      ],
+      "radius": 0.034,
+      "end": [
+        0,
+        -0.1,
+        0
+      ],
+      "limits": {
+        "x": [
+          -60,
+          60
+        ],
+        "y": [
+          -10,
+          10
+        ],
+        "z": [
+          -20,
+          30
+        ]
+      }
+    },
+    {
+      "name": "shoulder_r",
+      "parent": "spine_upper",
+      "offset": [
+        -0.16,
+        0.19,
+        0
+      ],
+      "radius": 0.04,
+      "limits": {
+        "x": [
+          -160,
+          45
+        ],
+        "y": [
+          -70,
+          70
+        ],
+        "z": [
+          -150,
+          20
+        ]
+      }
+    },
+    {
+      "name": "elbow_r",
+      "parent": "shoulder_r",
+      "offset": [
+        0,
+        -0.25,
+        0
+      ],
+      "radius": 0.036,
+      "limits": {
+        "x": [
+          -145,
+          0
+        ],
+        "y": [
+          -80,
+          80
+        ],
+        "z": [
+          -5,
+          5
+        ]
+      }
+    },
+    {
+      "name": "wrist_r",
+      "parent": "elbow_r",
+      "offset": [
+        0,
+        -0.22,
+        0
+      ],
+      "radius": 0.034,
+      "end": [
+        0,
+        -0.1,
+        0
+      ],
+      "limits": {
+        "x": [
+          -60,
+          60
+        ],
+        "y": [
+          -10,
+          10
+        ],
+        "z": [
+          -30,
+          20
+        ]
+      }
+    },
+    {
+      "name": "hip_l",
+      "parent": "pelvis",
+      "offset": [
+        0.078,
+        -0.05,
+        0
+      ],
+      "radius": 0.054,
+      "limits": {
+        "x": [
+          -120,
+          20
+        ],
+        "y": [
+          -35,
+          35
+        ],
+        "z": [
+          -20,
+          40
+        ]
+      }
+    },
+    {
+      "name": "knee_l",
+      "parent": "hip_l",
+      "offset": [
+        0,
+        -0.43,
+        0
+      ],
+      "radius": 0.045,
+      "limits": {
+        "x": [
+          0,
+          140
+        ],
+        "y": [
+          -10,
+          10
+        ],
+        "z": [
+          -5,
+          5
+        ]
+      }
+    },
+    {
+      "name": "ankle_l",
+      "parent": "knee_l",
+      "offset": [
+        0,
+        -0.42,
+        0
+      ],
+      "radius": 0.034,
+      "end": [
+        0,
+        -0.04,
+        0.14
+      ],
+      "limits": {
+        "x": [
+          -20,
+          45
+        ],
+        "y": [
+          -15,
+          15
+        ],
+        "z": [
+          -20,
+          20
+        ]
+      },
+      "shape": "capsule"
+    },
+    {
+      "name": "hip_r",
+      "parent": "pelvis",
+      "offset": [
+        -0.078,
+        -0.05,
+        0
+      ],
+      "radius": 0.054,
+      "limits": {
+        "x": [
+          -120,
+          20
+        ],
+        "y": [
+          -35,
+          35
+        ],
+        "z": [
+          -40,
+          20
+        ]
+      }
+    },
+    {
+      "name": "knee_r",
+      "parent": "hip_r",
+      "offset": [
+        0,
+        -0.43,
+        0
+      ],
+      "radius": 0.045,
+      "limits": {
+        "x": [
+          0,
+          140
+        ],
+        "y": [
+          -10,
+          10
+        ],
+        "z": [
+          -5,
+          5
+        ]
+      }
+    },
+    {
+      "name": "ankle_r",
+      "parent": "knee_r",
+      "offset": [
+        0,
+        -0.42,
+        0
+      ],
+      "radius": 0.034,
+      "end": [
+        0,
+        -0.04,
+        0.14
+      ],
+      "limits": {
+        "x": [
+          -20,
+          45
+        ],
+        "y": [
+          -15,
+          15
+        ],
+        "z": [
+          -20,
+          20
+        ]
+      },
+      "shape": "capsule"
+    }
+  ],
+  "signGuide": {
+    "spine/neck/head": "x+ bend forward (flexion), x- arch back; y+ turn to the left; z+ side-bend to the right",
+    "shoulder": "x- raise arm forward (flexion), x+ arm back; z+ left arm out to the side (abduction), z- right arm out",
+    "elbow": "x- bend (flexion); 0 = straight",
+    "wrist": "x- bend palm forward/up, x+ back",
+    "hip": "x- lift thigh forward (flexion), x+ thigh back; z+ left leg out, z- right leg out; y+ turn toe left",
+    "knee": "x+ bend (flexion); 0 = straight",
+    "ankle": "x+ point toes (plantarflexion), x- pull toes up (dorsiflexion)"
+  },
+  "limitsNote": "Limits are conservative, pain-free beginner ranges for a neutral adult, narrower than full anatomical range. A motion key or any interpolated frame outside them is rejected.",
+  "mannequin": {
+    "style": "smooth",
+    "chosen": "2026-12-01 (Rafi, Q14)",
+    "optional": true,
+    "note": "Render hints only. A player may ignore them; motion files never depend on them. Each joint's radius (and optional shape/depthScale) describes the segment from that joint to its child or end point.",
+    "look": {
+      "limbs": "rounded capsules",
+      "head": "large round faceless ellipsoid (friendly ~1:5.5 head-to-body ratio)",
+      "shading": "matte, roughness ~0.8, no specular highlights",
+      "shadow": "soft floor shadow",
+      "torso": "slim unified rounded torso capsules"
+    },
+    "palette": {
+      "light": {
+        "body": "#D6D0C6",
+        "working": "#0F766E",
+        "props": "#BFB6A8",
+        "background": "#F4F1EB",
+        "cueChip": {
+          "text": "#0F766E",
+          "background": "#E6F1EF"
+        }
+      },
+      "dark": {
+        "status": "provisional, not in the Design Spec yet; to be set by App Designer for v2.4",
+        "body": "#4A4540",
+        "working": "#2DD4BF",
+        "background": "charcoal"
+      }
+    },
+    "defaultShape": "capsule",
+    "source": "Design Spec \u00a75 (App Designer, 2026-12-01) is the source of truth for colours and the default camera",
+    "defaultCamera": {
+      "preset": "threeQuarter",
+      "note": "Three-quarter front at chest height, whole body in frame with a small margin (Design Spec \u00a75). Used when a motion file has no camera block",
+      "presets": {
+        "front": {
+          "azimuth": 0,
+          "elevation": 5,
+          "target": "chest",
+          "margin": 0.1
+        },
+        "side": {
+          "azimuth": 90,
+          "elevation": 5,
+          "target": "chest",
+          "margin": 0.1
+        },
+        "threeQuarter": {
+          "azimuth": 35,
+          "elevation": 8,
+          "target": "chest",
+          "margin": 0.1
+        }
+      }
+    }
+  }
+}

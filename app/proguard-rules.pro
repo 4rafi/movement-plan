@@ -15,3 +15,10 @@
 -keepclassmembers class * {
     @androidx.room.* <methods>;
 }
+
+# Filament looks up JNI classes by name. R8 must not strip or rename them.
+-keep class com.google.android.filament.** { *; }
+-keepclasseswithmembernames,includedescriptorclasses class * {
+    native <methods>;
+}
+-dontwarn com.google.android.filament.**

@@ -104,7 +104,7 @@ fun MovementApp(vm: MovementViewModel) {
                             segment = vm.segment,
                             expandedId = vm.expandedId,
                             onSegment = { vm.segment = it },
-                            onExpand = { id -> vm.expandedId = if (vm.expandedId == id) null else id },
+                            onExpand = vm::toggleExercise,
                             onGear = vm::openSettings,
                             onStart = vm::openSession,
                         )

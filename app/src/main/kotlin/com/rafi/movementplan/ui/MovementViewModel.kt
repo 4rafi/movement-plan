@@ -5,7 +5,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import com.rafi.movementplan.data.backup.BackupCodec
 import com.rafi.movementplan.data.backup.BackupDocument
+import com.rafi.movementplan.motion.ActiveViewport
 import androidx.lifecycle.viewModelScope
 import com.rafi.movementplan.data.db.SettingsEntity
 import com.rafi.movementplan.data.repo.MovementRepository
@@ -91,6 +93,10 @@ class MovementViewModel(
 
     fun closeSettings() {
         showSettings = false
+    }
+
+    fun toggleExercise(id: String) {
+        expandedId = ActiveViewport.toggle(expandedId, id)
     }
 
     fun openSession() {
@@ -209,7 +215,7 @@ class MovementViewModel(
         viewModelScope.launch {
             runCatching { repository.readBackup(uri) }
                 .onSuccess { restorePrompt = it }
-                .onFailure { notice = "That file isn't a Movement Plan backup." }
+                .onFailure { notice = BackupCodec.readNotice(it) }
         }
     }
 
@@ -228,7 +234,7 @@ class MovementViewModel(
                 }
                 .onFailure {
                     restorePrompt = null
-                    notice = "That file isn't a Movement Plan backup."
+                    notice = BackupCodec.restoreNotice(it)
                 }
         }
     }

@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rafi.movementplan.data.db.SettingsEntity
 import com.rafi.movementplan.domain.date.Dates
+import com.rafi.movementplan.motion.ActiveViewport
 import com.rafi.movementplan.domain.units.Units
 import com.rafi.movementplan.domain.walk.WalkRamp
 import com.rafi.movementplan.ui.theme.Amber
@@ -273,6 +274,11 @@ fun TrainScreen(
     onGear: () -> Unit,
     onStart: () -> Unit,
 ) {
+    val handle = rememberSeatedPlayer(
+        active = model.seatedCore && expandedId != null,
+        openId = expandedId,
+        rows = model.exercises + model.library,
+    )
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp),
     ) {
@@ -304,13 +310,13 @@ fun TrainScreen(
         }
         Text("In this session", fontFamily = FrauncesFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.padding(top = 16.dp, bottom = 8.dp))
         model.exercises.forEach { row ->
-            ExerciseLine(row, expandedId == row.id) { onExpand(row.id) }
+            ExerciseBlock(row, model.seatedCore, expandedId == row.id, handle.player, handle.showHint) { onExpand(row.id) }
             Spacer(Modifier.height(8.dp))
         }
         if (model.library.isNotEmpty()) {
             Text("All exercises", fontFamily = FrauncesFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.padding(top = 8.dp, bottom = 8.dp))
             model.library.forEach { row ->
-                ExerciseLine(row, expandedId == row.id) { onExpand(row.id) }
+                ExerciseBlock(row, model.seatedCore, expandedId == row.id, handle.player, handle.showHint) { onExpand(row.id) }
                 Spacer(Modifier.height(8.dp))
             }
         }
@@ -325,7 +331,7 @@ fun TrainScreen(
 }
 
 @Composable
-private fun ExerciseLine(row: ExerciseRow, open: Boolean, onClick: () -> Unit) {
+internal fun ExerciseLine(row: ExerciseRow, open: Boolean, onClick: () -> Unit) {
     DayCard(Modifier.clickable(onClick = onClick)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Mannequin(Modifier.size(48.dp))
@@ -654,6 +660,9 @@ private fun NumberDialog(title: String, initial: String, suffix: String, allowEm
 
 @Composable
 fun SessionScreen(model: TrainModel, onBack: () -> Unit, onFinish: () -> Unit) {
+    val exerciseKey = model.exercises.joinToString { it.id }
+    var openId by remember(model.seatedCore, exerciseKey) { mutableStateOf(sessionOpenId(model)) }
+    val handle = rememberSeatedPlayer(model.seatedCore && openId != null, openId, model.exercises)
     Column(
         Modifier.fillMaxSize().background(Cream).verticalScroll(rememberScrollState()).padding(18.dp),
     ) {
@@ -661,7 +670,11 @@ fun SessionScreen(model: TrainModel, onBack: () -> Unit, onFinish: () -> Unit) {
         Text(model.heroTitle, fontFamily = FrauncesFamily, fontWeight = FontWeight.Bold, fontSize = 30.sp)
         Text(model.heroDetail, color = TextOnCream, fontFamily = FigtreeFamily)
         Text(
-            "Breathe steadily the whole way. Never hold your breath. Guided timing arrives in a later version.",
+            if (model.seatedCore) {
+                "Breathe steadily the whole way. Never hold your breath."
+            } else {
+                "Breathe steadily the whole way. Never hold your breath. Guided timing arrives in a later version."
+            },
             color = Teal,
             fontFamily = FigtreeFamily,
             modifier = Modifier
@@ -671,11 +684,22 @@ fun SessionScreen(model: TrainModel, onBack: () -> Unit, onFinish: () -> Unit) {
                 .padding(12.dp),
         )
         model.exercises.forEach { row ->
-            DayCard(Modifier.padding(bottom = 8.dp)) {
-                Text(row.title, fontFamily = FigtreeFamily, fontWeight = FontWeight.Bold)
-                Text(row.dose, color = Teal, fontFamily = FigtreeFamily, fontWeight = FontWeight.SemiBold)
-                Text(row.body, color = Secondary, fontFamily = FigtreeFamily, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
+            if (model.seatedCore && row.exerciseId != null) {
+                SeatedExerciseCard(
+                    row = row,
+                    open = openId == row.id,
+                    player = if (openId == row.id) handle.player else null,
+                    showHint = handle.showHint,
+                    onToggle = { openId = ActiveViewport.toggle(openId, row.id) },
+                )
+            } else {
+                DayCard(Modifier.padding(bottom = 0.dp)) {
+                    Text(row.title, fontFamily = FigtreeFamily, fontWeight = FontWeight.Bold)
+                    Text(row.dose, color = Teal, fontFamily = FigtreeFamily, fontWeight = FontWeight.SemiBold)
+                    Text(row.body, color = Secondary, fontFamily = FigtreeFamily, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
+                }
             }
+            Spacer(Modifier.height(8.dp))
         }
         PrimaryButton("Finish session", Modifier.fillMaxWidth().padding(top = 8.dp), onFinish)
         Spacer(Modifier.height(24.dp))
