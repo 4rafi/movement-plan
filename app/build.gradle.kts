@@ -18,8 +18,8 @@ android {
         applicationId = "com.rafi.movementplan"
         minSdk = 36
         targetSdk = 36
-        versionCode = 10
-        versionName = "2.2.0"
+        versionCode = 11
+        versionName = "2.2.1"
         // Filament's native libs are about 2.7 MB for arm64. Shipping every ABI
         // would add roughly 10 MB, past the v2.2 size budget. The phone is arm64.
         ndk {

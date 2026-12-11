@@ -151,10 +151,13 @@ object MotionMath {
         return mixed.normalized()
     }
 
-    /** Column-major 4×4 that maps the mesh +Y axis onto [direction]. */
+    /**
+     * Column-major 4×4 that maps mesh +Y onto [direction].
+     * Vertical bones take helper +Z so mesh +X stays width and mesh +Z stays depth.
+     */
     fun alignY(direction: Vec3): FloatArray {
         val yAxis = direction.normalized()
-        val helper = if (abs(yAxis.y) < 0.9f) Vec3(0f, 1f, 0f) else Vec3(1f, 0f, 0f)
+        val helper = if (abs(yAxis.y) < 0.9f) Vec3(0f, 1f, 0f) else Vec3(0f, 0f, 1f)
         val xAxis = yAxis.cross(helper).normalized()
         val zAxis = xAxis.cross(yAxis).normalized()
         return floatArrayOf(
@@ -203,14 +206,24 @@ object MotionMath {
         )
     }
 
-    /** Capsule (unit mesh along Y) from [from] to [to] in joint space. */
-    fun segmentMatrix(from: Vec3, to: Vec3, radius: Float, depthScale: Float, belly: Float): FloatArray {
+    /**
+     * Places a true-size capsule (shaft along mesh +Y) from [from] to [to].
+     * Y is not scaled: the mesh already has this bone's length and radius.
+     * [depthScale] compresses mesh +Z, which [alignY] keeps as front-to-back depth.
+     */
+    fun segmentMatrix(from: Vec3, to: Vec3, depthScale: Float, belly: Float): FloatArray {
         val delta = to - from
-        val length = delta.length().coerceAtLeast(0.0001f)
         val center = (from + to) * 0.5f
         return mul(
             translate(center),
-            mul(alignY(delta), scale(radius * belly, length, radius * depthScale * belly)),
+            mul(alignY(delta), scale(belly, 1f, depthScale * belly)),
         )
     }
+
+    /** Column-major 4×4 times a point. */
+    fun transformPoint(matrix: FloatArray, point: Vec3) = Vec3(
+        matrix[0] * point.x + matrix[4] * point.y + matrix[8] * point.z + matrix[12],
+        matrix[1] * point.x + matrix[5] * point.y + matrix[9] * point.z + matrix[13],
+        matrix[2] * point.x + matrix[6] * point.y + matrix[10] * point.z + matrix[14],
+    )
 }

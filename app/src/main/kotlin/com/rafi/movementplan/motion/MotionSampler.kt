@@ -4,10 +4,12 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 object MotionSampler {
+    const val CAMERA_MARGIN = 0.15f
+
     val DEFAULT_CAMERAS = mapOf(
-        "front" to CameraAngles(0f, 5f, 0.1f),
-        "side" to CameraAngles(90f, 5f, 0.1f),
-        "threeQuarter" to CameraAngles(35f, 8f, 0.1f),
+        "front" to CameraAngles(0f, 5f, CAMERA_MARGIN),
+        "side" to CameraAngles(90f, 5f, CAMERA_MARGIN),
+        "threeQuarter" to CameraAngles(35f, 8f, CAMERA_MARGIN),
     )
 
     fun sampleQuat(keys: List<MotionKeyframe>, time: Float): Quat {

@@ -39,7 +39,7 @@ object MotionJson {
             presets[name] = CameraAngles(
                 azimuth = item.optDouble("azimuth", 0.0).toFloat(),
                 elevation = item.optDouble("elevation", 5.0).toFloat(),
-                margin = item.optDouble("margin", 0.1).toFloat(),
+                margin = item.optDouble("margin", MotionSampler.CAMERA_MARGIN.toDouble()).toFloat(),
             )
         }
         val propsJson = root.optJSONArray("props") ?: JSONArray()
