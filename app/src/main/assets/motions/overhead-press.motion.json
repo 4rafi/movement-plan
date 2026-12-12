@@ -1,0 +1,78 @@
+{
+  "format": "mp-motion",
+  "version": "1.0.0",
+  "id": "overhead-press",
+  "name": "Overhead press",
+  "category": "resistance",
+  "bodyRegion": "upper",
+  "skeleton": "mp-neutral-v1",
+  "duration": 6.0,
+  "fps": 60,
+  "loop": true,
+  "root": {
+    "keys": [[0, [0, 0.52, 0]]]
+  },
+  "base": {
+    "pelvis": [0, 0, 0],
+    "spine_lower": [0, 0, 0],
+    "spine_upper": [-3, 0, 0],
+    "neck": [3, 0, 0],
+    "head": [0, 0, 0],
+    "shoulder_l": [-18, 0, 8],
+    "elbow_l": [-28, 0, 0],
+    "shoulder_r": [-18, 0, -8],
+    "elbow_r": [-28, 0, 0],
+    "hip_l": [-90, 0, 6],
+    "knee_l": [90, 0, 0],
+    "ankle_l": [0, 0, 0],
+    "hip_r": [-90, 0, -6],
+    "knee_r": [90, 0, 0],
+    "ankle_r": [0, 0, 0]
+  },
+  "tracks": {
+    "shoulder_l": [[0, [-38, 0, 32]], [2.2, [-142, 0, 14]], [3.0, [-142, 0, 14], "linear"], [6.0, [-38, 0, 32]]],
+    "elbow_l": [[0, [-98, 0, 0]], [2.2, [-18, 0, 0]], [3.0, [-18, 0, 0], "linear"], [6.0, [-98, 0, 0]]],
+    "shoulder_r": [[0, [-38, 0, -32]], [2.2, [-142, 0, -14]], [3.0, [-142, 0, -14], "linear"], [6.0, [-38, 0, -32]]],
+    "elbow_r": [[0, [-98, 0, 0]], [2.2, [-18, 0, 0]], [3.0, [-18, 0, 0], "linear"], [6.0, [-98, 0, 0]]]
+  },
+  "working": ["shoulder_l", "elbow_l", "shoulder_r", "elbow_r"],
+  "setup": ["Sit tall with light weights", "Hold weights at shoulder height"],
+  "form": ["Exhale as you press up", "Keep elbows slightly soft at the top", "Stop 2-3 reps short of strain"],
+  "phases": [
+    {"start": 0.0, "end": 2.2, "kind": "move", "breath": "exhale", "cue": "Press up smoothly, exhale"},
+    {"start": 2.2, "end": 3.0, "kind": "holdPosition", "breath": "breathe", "cue": "Soft elbows, keep breathing"},
+    {"start": 3.0, "end": 6.0, "kind": "return", "breath": "inhale", "cue": "Lower to shoulders, inhale", "countsRep": true}
+  ],
+  "props": [
+    {"type": "chair", "pos": [0, 0, -0.06], "seatHeight": 0.4},
+    {"type": "dumbbell", "anchors": ["wrist_l"]},
+    {"type": "dumbbell", "anchors": ["wrist_r"]}
+  ],
+  "camera": {
+    "default": "threeQuarter",
+    "presets": {
+      "front": {"azimuth": 0, "elevation": 5, "target": "chest", "margin": 0.15},
+      "side": {"azimuth": 90, "elevation": 5, "target": "chest", "margin": 0.15},
+      "threeQuarter": {"azimuth": 35, "elevation": 8, "target": "chest", "margin": 0.15}
+    }
+  },
+  "dose": {
+    "type": "reps",
+    "sets": [2, 3],
+    "reps": [8, 10],
+    "repsPerLoop": 1,
+    "tempo": "2.2-0.8-3-0"
+  },
+  "safety": {
+    "limits": ["H1", "H3"],
+    "flag": "modify",
+    "headAboveHeart": true,
+    "overhead": true,
+    "notes": "Light seated press approved by Rafi (2026-12-01); exhale on every press and stop 2-3 reps short of strain."
+  },
+  "review": {
+    "status": "reviewed",
+    "by": "3D Animator",
+    "date": "2026-12-12"
+  }
+}

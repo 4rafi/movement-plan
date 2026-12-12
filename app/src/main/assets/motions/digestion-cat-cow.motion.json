@@ -1,0 +1,74 @@
+{
+  "format": "mp-motion",
+  "version": "1.0.0",
+  "id": "digestion-cat-cow",
+  "name": "Seated cat-cow",
+  "category": "digestion",
+  "bodyRegion": "core",
+  "skeleton": "mp-neutral-v1",
+  "duration": 6.0,
+  "fps": 60,
+  "loop": true,
+  "root": {
+    "keys": [[0, [0, 0.52, 0]]]
+  },
+  "base": {
+    "pelvis": [0, 0, 0],
+    "spine_lower": [0, 0, 0],
+    "spine_upper": [-3, 0, 0],
+    "neck": [3, 0, 0],
+    "head": [0, 0, 0],
+    "shoulder_l": [-34, 0, 6],
+    "elbow_l": [-24, 0, 0],
+    "shoulder_r": [-34, 0, -6],
+    "elbow_r": [-24, 0, 0],
+    "hip_l": [-90, 0, 6],
+    "knee_l": [90, 0, 0],
+    "ankle_l": [0, 0, 0],
+    "hip_r": [-90, 0, -6],
+    "knee_r": [90, 0, 0],
+    "ankle_r": [0, 0, 0]
+  },
+  "tracks": {
+    "pelvis": [[0, [0, 0, 0]], [1.5, [10, 0, 0]], [3.0, [0, 0, 0]], [4.5, [-10, 0, 0]], [6.0, [0, 0, 0]]],
+    "spine_lower": [[0, [0, 0, 0]], [1.5, [-10, 0, 0]], [3.0, [0, 0, 0]], [4.5, [16, 0, 0]], [6.0, [0, 0, 0]]],
+    "spine_upper": [[0, [-3, 0, 0]], [1.5, [-11, 0, 0]], [3.0, [-3, 0, 0]], [4.5, [16, 0, 0]], [6.0, [-3, 0, 0]]],
+    "neck": [[0, [3, 0, 0]], [1.5, [-8, 0, 0]], [3.0, [3, 0, 0]], [4.5, [14, 0, 0]], [6.0, [3, 0, 0]]]
+  },
+  "working": ["pelvis", "spine_lower", "spine_upper"],
+  "setup": ["Sit tall on chair", "Rest hands on your knees"],
+  "form": ["Arch gently and lift chest on inhale", "Round mid-back softly on exhale", "Move smoothly without forcing"],
+  "phases": [
+    {"start": 0.0, "end": 3.0, "kind": "move", "breath": "inhale", "cue": "Arch and lift chest, inhale"},
+    {"start": 3.0, "end": 6.0, "kind": "return", "breath": "exhale", "cue": "Round back gently, exhale", "countsRep": true}
+  ],
+  "props": [
+    {"type": "chair", "pos": [0, 0, -0.06], "seatHeight": 0.4}
+  ],
+  "camera": {
+    "default": "side",
+    "presets": {
+      "front": {"azimuth": 0, "elevation": 5, "target": "chest", "margin": 0.15},
+      "side": {"azimuth": 90, "elevation": 5, "target": "chest", "margin": 0.15},
+      "threeQuarter": {"azimuth": 35, "elevation": 8, "target": "chest", "margin": 0.15}
+    }
+  },
+  "dose": {
+    "type": "reps",
+    "sets": [1, 2],
+    "reps": [8, 10],
+    "repsPerLoop": 1,
+    "tempo": "3-0-3-0"
+  },
+  "safety": {
+    "limits": ["H1"],
+    "flag": "ok",
+    "headAboveHeart": true,
+    "mealGapHours": 0.5
+  },
+  "review": {
+    "status": "reviewed",
+    "by": "3D Animator",
+    "date": "2026-12-12"
+  }
+}

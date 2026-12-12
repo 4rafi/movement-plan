@@ -1,0 +1,80 @@
+{
+  "format": "mp-motion",
+  "version": "1.0.0",
+  "id": "glute-bridge",
+  "name": "Glute bridge",
+  "category": "resistance",
+  "bodyRegion": "lower",
+  "skeleton": "mp-neutral-v1",
+  "duration": 6.0,
+  "fps": 60,
+  "loop": true,
+  "root": {
+    "orient": [[0, [-90, 0, 0]], [2.2, [-74, 0, 0]], [3.4, [-74, 0, 0], "linear"], [6.0, [-90, 0, 0]]],
+    "keys": [[0, [0, 0.5, 0.02]], [2.2, [0, 0.65, 0.06]], [3.4, [0, 0.65, 0.06], "linear"], [6.0, [0, 0.5, 0.02]]]
+  },
+  "base": {
+    "pelvis": [0, 0, 0],
+    "spine_lower": [0, 0, 0],
+    "spine_upper": [0, 0, 0],
+    "neck": [8, 0, 0],
+    "head": [4, 0, 0],
+    "shoulder_l": [4, 0, 16],
+    "elbow_l": [0, 0, 0],
+    "shoulder_r": [4, 0, -16],
+    "elbow_r": [0, 0, 0],
+    "hip_l": [-56, 0, 5],
+    "knee_l": [112, 0, 0],
+    "ankle_l": [28, 0, 0],
+    "hip_r": [-56, 0, -5],
+    "knee_r": [112, 0, 0],
+    "ankle_r": [28, 0, 0]
+  },
+  "tracks": {
+    "spine_lower": [[0, [0, 0, 0]], [2.2, [-10, 0, 0]], [3.4, [-10, 0, 0], "linear"], [6.0, [0, 0, 0]]],
+    "spine_upper": [[0, [0, 0, 0]], [2.2, [-6, 0, 0]], [3.4, [-6, 0, 0], "linear"], [6.0, [0, 0, 0]]],
+    "hip_l": [[0, [-56, 0, 5]], [2.2, [-16, 0, 5]], [3.4, [-16, 0, 5], "linear"], [6.0, [-56, 0, 5]]],
+    "knee_l": [[0, [112, 0, 0]], [2.2, [86, 0, 0]], [3.4, [86, 0, 0], "linear"], [6.0, [112, 0, 0]]],
+    "hip_r": [[0, [-56, 0, -5]], [2.2, [-16, 0, -5]], [3.4, [-16, 0, -5], "linear"], [6.0, [-56, 0, -5]]],
+    "knee_r": [[0, [112, 0, 0]], [2.2, [86, 0, 0]], [3.4, [86, 0, 0], "linear"], [6.0, [112, 0, 0]]]
+  },
+  "working": ["pelvis", "hip_l", "hip_r"],
+  "setup": ["Lie on bed, pillow under head", "Knees bent, feet flat"],
+  "form": ["Press through heels and lift hips smoothly", "Squeeze glutes without arching low back", "Keep breathing throughout"],
+  "phases": [
+    {"start": 0.0, "end": 2.2, "kind": "move", "breath": "exhale", "cue": "Lift hips smoothly, exhale"},
+    {"start": 2.2, "end": 3.4, "kind": "holdPosition", "breath": "breathe", "cue": "Squeeze glutes, keep breathing"},
+    {"start": 3.4, "end": 6.0, "kind": "return", "breath": "inhale", "cue": "Lower hips slowly, inhale", "countsRep": true}
+  ],
+  "props": [
+    {"type": "bed", "pos": [0, 0, 0], "size": [1.1, 0.42, 2.0]},
+    {"type": "pillow", "pos": [0, 0.42, -0.68], "size": [0.55, 0.1, 0.34]}
+  ],
+  "camera": {
+    "default": "threeQuarter",
+    "presets": {
+      "front": {"azimuth": 0, "elevation": 5, "target": "chest", "margin": 0.15},
+      "side": {"azimuth": 90, "elevation": 5, "target": "chest", "margin": 0.15},
+      "threeQuarter": {"azimuth": 35, "elevation": 8, "target": "chest", "margin": 0.15}
+    }
+  },
+  "dose": {
+    "type": "reps",
+    "sets": [2, 3],
+    "reps": [8, 12],
+    "repsPerLoop": 1,
+    "tempo": "2.5-1-2.5-0"
+  },
+  "safety": {
+    "limits": ["H1"],
+    "flag": "ok",
+    "headAboveHeart": false,
+    "headLevelSupported": true,
+    "notes": "Normal v1 bed glute bridge with pillow support under head so head stays near heart level; keep breathing."
+  },
+  "review": {
+    "status": "reviewed",
+    "by": "3D Animator",
+    "date": "2026-12-12"
+  }
+}

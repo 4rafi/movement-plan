@@ -1,0 +1,77 @@
+{
+  "format": "mp-motion",
+  "version": "1.0.0",
+  "id": "wall-pushup",
+  "name": "Wall push-up",
+  "category": "resistance",
+  "bodyRegion": "upper",
+  "skeleton": "mp-neutral-v1",
+  "duration": 6.0,
+  "fps": 60,
+  "loop": true,
+  "root": {
+    "orient": [[0, [14, 0, 0]], [2.5, [24, 0, 0]], [3.5, [24, 0, 0], "linear"], [6.0, [14, 0, 0]]],
+    "keys": [[0, [0, 0.92, -0.34]], [2.5, [0, 0.89, -0.18]], [3.5, [0, 0.89, -0.18], "linear"], [6.0, [0, 0.92, -0.34]]]
+  },
+  "base": {
+    "pelvis": [0, 0, 0],
+    "spine_lower": [0, 0, 0],
+    "spine_upper": [-2, 0, 0],
+    "neck": [2, 0, 0],
+    "head": [0, 0, 0],
+    "shoulder_l": [0, 0, 8],
+    "elbow_l": [-10, 0, 0],
+    "shoulder_r": [0, 0, -8],
+    "elbow_r": [-10, 0, 0],
+    "hip_l": [0, 0, 4],
+    "knee_l": [3, 0, 0],
+    "ankle_l": [-14, 0, 0],
+    "hip_r": [0, 0, -4],
+    "knee_r": [3, 0, 0],
+    "ankle_r": [-14, 0, 0]
+  },
+  "tracks": {
+    "shoulder_l": [[0, [-84, 0, 12]], [2.5, [-46, 0, 32]], [3.5, [-46, 0, 32], "linear"], [6.0, [-84, 0, 12]]],
+    "elbow_l": [[0, [-14, 0, 0]], [2.5, [-88, 0, 0]], [3.5, [-88, 0, 0], "linear"], [6.0, [-14, 0, 0]]],
+    "shoulder_r": [[0, [-84, 0, -12]], [2.5, [-46, 0, -32]], [3.5, [-46, 0, -32], "linear"], [6.0, [-84, 0, -12]]],
+    "elbow_r": [[0, [-14, 0, 0]], [2.5, [-88, 0, 0]], [3.5, [-88, 0, 0], "linear"], [6.0, [-14, 0, 0]]],
+    "ankle_l": [[0, [-14, 0, 0]], [2.5, [-20, 0, 0]], [3.5, [-20, 0, 0], "linear"], [6.0, [-14, 0, 0]]],
+    "ankle_r": [[0, [-14, 0, 0]], [2.5, [-20, 0, 0]], [3.5, [-20, 0, 0], "linear"], [6.0, [-14, 0, 0]]]
+  },
+  "working": ["shoulder_l", "elbow_l", "shoulder_r", "elbow_r", "spine_upper"],
+  "setup": ["Stand arm's length from wall", "Hands on wall at chest height"],
+  "form": ["Keep body in one straight line", "Lower chest toward wall slowly", "Exhale as you press back"],
+  "phases": [
+    {"start": 0.0, "end": 2.5, "kind": "move", "breath": "inhale", "cue": "Bend elbows toward wall, inhale"},
+    {"start": 2.5, "end": 3.5, "kind": "holdPosition", "breath": "breathe", "cue": "Pause gently, keep breathing"},
+    {"start": 3.5, "end": 6.0, "kind": "return", "breath": "exhale", "cue": "Press back smoothly, exhale", "countsRep": true}
+  ],
+  "props": [
+    {"type": "wall", "pos": [0, 0, 0.36], "size": [1.4, 2.0, 0.08]}
+  ],
+  "camera": {
+    "default": "side",
+    "presets": {
+      "front": {"azimuth": 0, "elevation": 5, "target": "chest", "margin": 0.15},
+      "side": {"azimuth": 90, "elevation": 5, "target": "chest", "margin": 0.15},
+      "threeQuarter": {"azimuth": 35, "elevation": 8, "target": "chest", "margin": 0.15}
+    }
+  },
+  "dose": {
+    "type": "reps",
+    "sets": [2, 3],
+    "reps": [8, 12],
+    "repsPerLoop": 1,
+    "tempo": "2.5-1-2.5-0"
+  },
+  "safety": {
+    "limits": ["H1"],
+    "flag": "ok",
+    "headAboveHeart": true
+  },
+  "review": {
+    "status": "reviewed",
+    "by": "3D Animator",
+    "date": "2026-12-12"
+  }
+}

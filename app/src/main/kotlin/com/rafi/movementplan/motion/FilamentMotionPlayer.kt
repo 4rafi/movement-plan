@@ -78,11 +78,24 @@ class FilamentMotionPlayer(context: android.content.Context) : MotionPlayer {
     private var wasPlaying = true
     private val gpu = ArrayList<GpuMesh>()
     private val bodyParts = ArrayList<BodyPart>()
-    private val chairParts = ArrayList<ChairPart>()
-    private var chairShown = false
+    private val liveProps = ArrayList<LiveProp>()
+    private val materialInstances = ArrayList<MaterialInstance>()
+    private lateinit var sphereMesh: GpuMesh
+    private lateinit var boxMesh: GpuMesh
+    private lateinit var cylinderMesh: GpuMesh
     private lateinit var bodyMat: MaterialInstance
     private lateinit var workingMat: MaterialInstance
+    private lateinit var woodMat: MaterialInstance
+    private lateinit var linenMat: MaterialInstance
+    private lateinit var bedMat: MaterialInstance
+    private lateinit var pillowMat: MaterialInstance
+    private lateinit var beltMat: MaterialInstance
+    private lateinit var bandMat: MaterialInstance
+    private lateinit var ironMat: MaterialInstance
     private lateinit var material: Material
+    private var groundEntity = 0
+    private var floorEntity = 0
+    private var tornDown = false
 
     var onUserOrbit: (() -> Unit)? = null
 
@@ -129,26 +142,31 @@ class FilamentMotionPlayer(context: android.content.Context) : MotionPlayer {
             material = loaded
             bodyMat = instance(loaded, BODY, 0.82f)
             workingMat = instance(loaded, WORKING, 0.78f)
-            val propMat = instance(loaded, PROP, 0.85f)
+            woodMat = instance(loaded, WOOD, 0.85f)
+            linenMat = instance(loaded, LINEN, 0.90f)
+            bedMat = instance(loaded, BED, 0.88f)
+            pillowMat = instance(loaded, PILLOW, 0.92f)
+            beltMat = instance(loaded, BELT, 0.88f)
+            bandMat = instance(loaded, BAND, 0.78f)
+            ironMat = instance(loaded, IRON, 0.76f)
             val floorMat = instance(loaded, FLOOR, 0.9f)
             val groundMat = instance(loaded, CREAM, 1f)
             val library = MotionLibrary(app)
             skeleton = library.skeleton()
-            val sphere = upload(MannequinGeometry.sphere(), halfExtent(1f, 1f, 1f))
-            val box = upload(MannequinGeometry.box(), halfExtent(0.5f, 0.5f, 0.5f))
-            val cylinder = upload(MannequinGeometry.cylinder(), halfExtent(1f, 0.55f, 1f))
+            sphereMesh = upload(MannequinGeometry.sphere(), halfExtent(1f, 1f, 1f))
+            boxMesh = upload(MannequinGeometry.box(), halfExtent(0.5f, 0.5f, 0.5f))
+            cylinderMesh = upload(MannequinGeometry.cylinder(), halfExtent(1f, 0.55f, 1f))
             val disc = upload(MannequinGeometry.disc(), halfExtent(1f, 0.02f, 1f))
             val quad = upload(MannequinGeometry.quad(), halfExtent(0.5f, 0.02f, 0.5f))
-            buildBody(sphere)
-            buildChair(box, cylinder, propMat)
-            val ground = makeEntity(quad, groundMat, cast = false)
-            val floor = makeEntity(disc, floorMat, cast = false)
+            buildBody(sphereMesh)
+            groundEntity = makeEntity(quad, groundMat, cast = false)
+            floorEntity = makeEntity(disc, floorMat, cast = false)
             engine.transformManager.setTransform(
-                engine.transformManager.getInstance(ground),
+                engine.transformManager.getInstance(groundEntity),
                 MotionMath.scale(6f, 1f, 6f),
             )
             engine.transformManager.setTransform(
-                engine.transformManager.getInstance(floor),
+                engine.transformManager.getInstance(floorEntity),
                 MotionMath.mul(MotionMath.translate(Vec3(0f, 0.002f, 0f)), MotionMath.scale(0.75f, 1f, 0.75f)),
             )
             uiHelper = UiHelper(UiHelper.ContextErrorPolicy.DONT_CHECK)
@@ -240,7 +258,7 @@ class FilamentMotionPlayer(context: android.content.Context) : MotionPlayer {
         elevation = angles.elevation
         resetting = false
         applyWorking(parsed.working)
-        updateChair(parsed)
+        rebuildProps(parsed)
         computeBounds(parsed)
         placeCamera()
         updatePose()
@@ -305,13 +323,21 @@ class FilamentMotionPlayer(context: android.content.Context) : MotionPlayer {
 
     override fun release() {
         if (released) return
-        released = true
         stopFrames()
+        val chain = swapChain
+        swapChain = null
+        released = true
         host?.setOnTouchListener(null)
         host = null
         runCatching { uiHelper.detach() }
-        swapChain?.let { runCatching { engine.destroySwapChain(it) } }
-        swapChain = null
+        destroySceneResources()
+        if (chain != null) {
+            runCatching {
+                engine.destroySwapChain(chain)
+                engine.flushAndWait()
+            }
+        }
+        tornDown = true
         runCatching { engine.destroy() }
     }
 
@@ -394,6 +420,7 @@ class FilamentMotionPlayer(context: android.content.Context) : MotionPlayer {
             val instance = tm.getInstance(part.entity)
             if (instance != 0) tm.setTransform(instance, MotionMath.mul(joint, local))
         }
+        updateDynamicProps(pose)
     }
 
     private fun placeCamera() {
@@ -431,25 +458,136 @@ class FilamentMotionPlayer(context: android.content.Context) : MotionPlayer {
         }
     }
 
-    private fun updateChair(current: MotionClip) {
-        val chair = current.props.firstOrNull { it.type == "chair" }
-        if (chair == null) {
-            if (chairShown) {
-                chairParts.forEach { scene.removeEntity(it.entity) }
-                chairShown = false
+    private fun rebuildProps(current: MotionClip) {
+        clearProps()
+        current.props.forEach { prop ->
+            when (prop.type) {
+                "chair" -> addChair(prop)
+                "band" -> addBand(prop)
+                "dumbbell" -> addDumbbell(prop)
+                else -> MotionProps.staticPieces(prop).forEach { piece -> addStatic(prop, piece) }
             }
-            return
         }
-        if (!chairShown) {
-            chairParts.forEach { scene.addEntity(it.entity) }
-            chairShown = true
+    }
+
+    private fun updateDynamicProps(pose: SampledPose) {
+        if (liveProps.none { it.kind != KIND_STATIC }) return
+        val points = HashMap<String, Vec3>(pose.joints.size)
+        pose.joints.forEach { (name, joint) -> points[name] = joint.position }
+        liveProps.forEach { part ->
+            when (part.kind) {
+                KIND_BAND -> {
+                    val start = MotionProps.resolveAnchor(part.anchorA, points) ?: return@forEach
+                    val end = MotionProps.resolveAnchor(part.anchorB, points) ?: return@forEach
+                    val span = MotionProps.bandSpan(start, end)
+                    setTransform(
+                        part.entity,
+                        MotionMath.mul(
+                            MotionMath.translate(span.midpoint),
+                            MotionMath.mul(
+                                MotionMath.alignY(span.direction),
+                                MotionMath.scale(MotionProps.BAND_RADIUS, span.length, MotionProps.BAND_RADIUS),
+                            ),
+                        ),
+                    )
+                }
+                KIND_DUMBBELL -> {
+                    val joint = pose.joints[part.anchorA] ?: return@forEach
+                    setTransform(
+                        part.entity,
+                        MotionMath.mul(MotionMath.jointMatrix(joint.rotation, joint.position), part.local),
+                    )
+                }
+            }
         }
-        val world = rotationY(chair.position, chair.rotY)
+    }
+
+    private fun addStatic(prop: MotionProp, piece: PropPiece) {
+        val entity = makeEntity(meshFor(piece), shadeMaterial(piece.shade), cast = true)
+        setTransform(entity, MotionMath.mul(rotationY(prop.position, prop.rotY), MotionProps.localMatrix(piece)))
+        liveProps += LiveProp(entity, KIND_STATIC)
+    }
+
+    private fun addBand(prop: MotionProp) {
+        if (prop.anchors.size < 2) return
+        val entity = makeEntity(cylinderMesh, bandMat, cast = true)
+        liveProps += LiveProp(entity, KIND_BAND, prop.anchors[0], prop.anchors[1])
+    }
+
+    private fun addDumbbell(prop: MotionProp) {
+        val anchor = prop.anchors.firstOrNull() ?: return
+        MotionProps.dumbbellPieces().forEach { piece ->
+            val entity = makeEntity(cylinderMesh, ironMat, cast = true)
+            liveProps += LiveProp(entity, KIND_DUMBBELL, anchor, local = MotionProps.localMatrix(piece))
+        }
+    }
+
+    private fun addChair(prop: MotionProp) {
+        val world = rotationY(prop.position, prop.rotY)
+        val parts = ArrayList<ChairPart>()
+        parts += ChairPart(makeEntity(boxMesh, woodMat, cast = true), ChairPiece.SEAT, Vec3(0f, 0f, 0f))
+        parts += ChairPart(makeEntity(boxMesh, woodMat, cast = true), ChairPiece.BACK, Vec3(0f, 0f, 0f))
+        val hx = 0.16f
+        val hz = 0.15f
+        listOf(Vec3(hx, 0f, hz), Vec3(-hx, 0f, hz), Vec3(hx, 0f, -hz), Vec3(-hx, 0f, -hz)).forEach { corner ->
+            parts += ChairPart(makeEntity(cylinderMesh, woodMat, cast = true), ChairPiece.LEG, corner)
+        }
+        parts.forEach { part ->
+            setTransform(part.entity, MotionMath.mul(world, chairLocal(part, prop.seatHeight)))
+            liveProps += LiveProp(part.entity, KIND_STATIC)
+        }
+    }
+
+    private fun clearProps() {
+        val doomed = liveProps.toList()
+        liveProps.clear()
+        doomed.forEach { destroyEntity(it.entity) }
+    }
+
+    private fun destroySceneResources() {
+        clearProps()
+        bodyParts.forEach { destroyEntity(it.entity) }
+        bodyParts.clear()
+        destroyEntity(groundEntity)
+        destroyEntity(floorEntity)
+        groundEntity = 0
+        floorEntity = 0
+        materialInstances.forEach { created -> runCatching { engine.destroyMaterialInstance(created) } }
+        materialInstances.clear()
+        if (::material.isInitialized) runCatching { engine.destroyMaterial(material) }
+        gpu.forEach { mesh ->
+            runCatching { engine.destroyVertexBuffer(mesh.vertexBuffer) }
+            runCatching { engine.destroyIndexBuffer(mesh.indexBuffer) }
+        }
+        gpu.clear()
+    }
+
+    private fun destroyEntity(entity: Int) {
+        if (entity == 0 || tornDown) return
+        runCatching { scene.removeEntity(entity) }
+        runCatching { engine.destroyEntity(entity) }
+    }
+
+    private fun setTransform(entity: Int, matrix: FloatArray) {
         val tm = engine.transformManager
-        chairParts.forEach { part ->
-            val instance = tm.getInstance(part.entity)
-            if (instance != 0) tm.setTransform(instance, MotionMath.mul(world, chairLocal(part, chair.seatHeight)))
-        }
+        val instance = tm.getInstance(entity)
+        if (instance != 0) tm.setTransform(instance, matrix)
+    }
+
+    private fun meshFor(piece: PropPiece): GpuMesh = when (piece.mesh) {
+        PropMesh.BOX -> boxMesh
+        PropMesh.CYLINDER -> cylinderMesh
+        PropMesh.SPHERE -> sphereMesh
+    }
+
+    private fun shadeMaterial(shade: PropShade): MaterialInstance = when (shade) {
+        PropShade.WOOD -> woodMat
+        PropShade.WALL, PropShade.MATTRESS -> linenMat
+        PropShade.BED -> bedMat
+        PropShade.PILLOW -> pillowMat
+        PropShade.BELT -> beltMat
+        PropShade.BAND -> bandMat
+        PropShade.IRON -> ironMat
     }
 
     private fun buildBody(sphere: GpuMesh) {
@@ -509,18 +647,6 @@ class FilamentMotionPlayer(context: android.content.Context) : MotionPlayer {
             radii = null,
             pulse = segment.pulse,
         )
-    }
-
-    private fun buildChair(box: GpuMesh, cylinder: GpuMesh, propMat: MaterialInstance) {
-        chairParts += ChairPart(makeEntity(box, propMat, cast = true), ChairPiece.SEAT, Vec3(0f, 0f, 0f))
-        chairParts += ChairPart(makeEntity(box, propMat, cast = true), ChairPiece.BACK, Vec3(0f, 0f, 0f))
-        val hx = 0.16f
-        val hz = 0.15f
-        listOf(Vec3(hx, 0f, hz), Vec3(-hx, 0f, hz), Vec3(hx, 0f, -hz), Vec3(-hx, 0f, -hz)).forEach { corner ->
-            chairParts += ChairPart(makeEntity(cylinder, propMat, cast = true), ChairPiece.LEG, corner)
-        }
-        chairParts.forEach { scene.removeEntity(it.entity) }
-        chairShown = false
     }
 
     private fun makeEntity(mesh: GpuMesh, materialInstance: MaterialInstance, cast: Boolean): Int {
@@ -588,6 +714,7 @@ class FilamentMotionPlayer(context: android.content.Context) : MotionPlayer {
         val created = source.createInstance()
         created.setParameter("baseColor", Colors.RgbType.SRGB, red(color), green(color), blue(color))
         created.setParameter("roughness", roughness)
+        materialInstances += created
         return created
     }
 
@@ -686,14 +813,31 @@ class FilamentMotionPlayer(context: android.content.Context) : MotionPlayer {
 
     private class ChairPart(val entity: Int, val piece: ChairPiece, val corner: Vec3)
 
+    private class LiveProp(
+        val entity: Int,
+        val kind: Int,
+        val anchorA: String = "",
+        val anchorB: String = "",
+        val local: FloatArray = FloatArray(16),
+    )
+
     companion object {
         private const val TAG = "FilamentMotion"
         private const val MODE_CAPSULE = 0
         private const val MODE_SPHERE = 1
         private const val MODE_HEAD = 2
+        private const val KIND_STATIC = 0
+        private const val KIND_BAND = 1
+        private const val KIND_DUMBBELL = 2
         private const val BODY = 0xD6D0C6
         private const val WORKING = 0x0F766E
-        private const val PROP = 0xBFB6A8
+        private const val WOOD = 0xBFB6A8
+        private const val LINEN = 0xE7E2D9
+        private const val BED = 0xCFC7BB
+        private const val PILLOW = 0xEAE5DC
+        private const val BELT = 0xA8A29E
+        private const val BAND = 0xD97706
+        private const val IRON = 0x78716C
         private const val FLOOR = 0xEAE4DA
         private const val CREAM = 0xF4F1EB
         private const val CREAM_R = 244f / 255f

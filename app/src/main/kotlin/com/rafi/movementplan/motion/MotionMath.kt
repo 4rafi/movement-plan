@@ -168,6 +168,30 @@ object MotionMath {
         )
     }
 
+    /** Column-major rotation about +X, in radians. */
+    fun rotationX(radians: Float): FloatArray {
+        val c = cos(radians)
+        val s = sin(radians)
+        return floatArrayOf(
+            1f, 0f, 0f, 0f,
+            0f, c, s, 0f,
+            0f, -s, c, 0f,
+            0f, 0f, 0f, 1f,
+        )
+    }
+
+    /** Column-major rotation about +Z, in radians. +90° sends mesh +Y to -X. */
+    fun rotationZ(radians: Float): FloatArray {
+        val c = cos(radians)
+        val s = sin(radians)
+        return floatArrayOf(
+            c, s, 0f, 0f,
+            -s, c, 0f, 0f,
+            0f, 0f, 1f, 0f,
+            0f, 0f, 0f, 1f,
+        )
+    }
+
     fun translate(v: Vec3) = floatArrayOf(
         1f, 0f, 0f, 0f,
         0f, 1f, 0f, 0f,

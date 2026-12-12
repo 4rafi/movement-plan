@@ -72,7 +72,7 @@ class SeatedPlayerHandle(
 )
 
 /**
- * One Filament surface for the whole screen. Created only while a Seated Core
+ * One Filament surface for the whole screen. Created only while one exercise
  * card is open, and reused when the open card changes.
  */
 @Composable
@@ -348,25 +348,23 @@ fun SeatedExerciseCard(
     }
 }
 
-/** Seated Core cards use the accordion. Everything else keeps the v2.1 row. */
+/** A clip opens the accordion player. A row without one keeps the text line. */
 @Composable
 fun ExerciseBlock(
     row: ExerciseRow,
-    seated: Boolean,
     open: Boolean,
     player: FilamentMotionPlayer?,
     showHint: Boolean,
     onToggle: () -> Unit,
 ) {
-    if (seated && row.exerciseId != null) {
+    if (row.exerciseId != null) {
         SeatedExerciseCard(row, open, if (open) player else null, showHint, onToggle)
     } else {
-        ExerciseLine(row, open && !seated, onToggle)
+        ExerciseLine(row, open, onToggle)
     }
 }
 
 fun sessionOpenId(model: TrainModel): String? = ActiveViewport.initialOpen(
-    model.seatedCore,
     model.exercises.mapNotNull { row -> row.id.takeIf { row.exerciseId != null } },
 )
 

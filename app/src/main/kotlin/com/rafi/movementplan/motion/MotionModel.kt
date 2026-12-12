@@ -37,6 +37,9 @@ data class MotionProp(
     val position: Vec3,
     val rotY: Float,
     val seatHeight: Float,
+    val size: Vec3 = Vec3(0f, 0f, 0f),
+    val anchors: List<String> = emptyList(),
+    val beltSpeedKmh: Float = 0f,
 )
 
 data class CameraAngles(
@@ -80,13 +83,13 @@ data class SampledPose(
     val joints: Map<String, JointWorld>,
 )
 
-/** One expanded Seated Core card at a time. */
+/** One expanded exercise card at a time, on every category that has a clip. */
 object ActiveViewport {
     fun toggle(openId: String?, tappedId: String): String? =
         if (openId == tappedId) null else tappedId
 
-    fun initialOpen(seatedCore: Boolean, exerciseIds: List<String>): String? =
-        if (seatedCore) exerciseIds.firstOrNull() else null
+    /** Session starts with the first exercise that has a clip expanded. */
+    fun initialOpen(exerciseIds: List<String>): String? = exerciseIds.firstOrNull()
 }
 
 /** Advances the loop clock without a GL context. */

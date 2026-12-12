@@ -5,8 +5,10 @@ import org.json.JSONObject
 import java.io.File
 
 /**
- * Seed pack lives in assets and is copied to `files/motions` so a later pack
- * can replace it without an app update. Reads prefer the copied files.
+ * Seed pack lives in assets and is copied to `files/motions`. Reads prefer the
+ * copy. [ensureInstalled] compares the installed `pack.json` version with the
+ * bundled one, so an upgrade (v2.2.1's `1.0.0` pack to v2.3.0's `1.1.0`) replaces
+ * `files/motions` instead of keeping the old clips just because the folder exists.
  */
 class MotionLibrary(context: Context) {
     private val app = context.applicationContext
@@ -45,12 +47,8 @@ class MotionLibrary(context: Context) {
     }
 
     fun has(exerciseId: String): Boolean {
-        val relative = "$exerciseId.motion.json"
-        if (File(root, relative).exists()) return true
-        return runCatching {
-            app.assets.open("motions/$relative").close()
-            true
-        }.getOrDefault(false)
+        ensureInstalled()
+        return File(root, "$exerciseId.motion.json").exists()
     }
 
     fun text(relative: String): String {
