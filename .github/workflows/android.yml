@@ -34,8 +34,8 @@ jobs:
           echo "$BADGING" | head -5
           NAME=$(echo "$BADGING" | sed -n "s/package: name='\([^']*\)'.*/\1/p")
           test "$NAME" = "com.rafi.movementplan"
-          echo "$BADGING" | grep -q "versionCode='11'"
-          echo "$BADGING" | grep -q "versionName='2.2.1'"
+          echo "$BADGING" | grep -q "versionCode='12'"
+          echo "$BADGING" | grep -q "versionName='2.3.0'"
           if echo "$BADGING" | grep -q "uses-permission: name='android.permission.INTERNET'"; then
             echo "Release APK must stay offline"
             exit 1
