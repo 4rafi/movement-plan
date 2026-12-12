@@ -1,0 +1,78 @@
+{
+  "format": "mp-motion",
+  "version": "1.0.0",
+  "id": "chair-squat",
+  "name": "Chair squat",
+  "category": "resistance",
+  "bodyRegion": "lower",
+  "skeleton": "mp-neutral-v1",
+  "duration": 6.0,
+  "fps": 60,
+  "loop": true,
+  "root": {
+    "keys": [[0.0, [0, 0.94, 0.14]], [2.4, [0, 0.56, 0.02]], [3.0, [0, 0.56, 0.02], "linear"], [5.4, [0, 0.94, 0.14]], [6.0, [0, 0.94, 0.14], "linear"]]
+  },
+  "base": {
+    "pelvis": [0, 0, 0],
+    "spine_lower": [0, 0, 0],
+    "spine_upper": [-2, 0, 0],
+    "neck": [2, 0, 0],
+    "head": [0, 0, 0],
+    "shoulder_l": [0, 0, 8],
+    "elbow_l": [-10, 0, 0],
+    "shoulder_r": [0, 0, -8],
+    "elbow_r": [-10, 0, 0],
+    "hip_l": [0, 0, 5],
+    "knee_l": [3, 0, 0],
+    "ankle_l": [0, 0, 0],
+    "hip_r": [0, 0, -5],
+    "knee_r": [3, 0, 0],
+    "ankle_r": [0, 0, 0]
+  },
+  "tracks": {
+    "spine_lower": [[0, [0, 0, 0]], [2.4, [16, 0, 0]], [3.0, [16, 0, 0], "linear"], [5.4, [0, 0, 0]], [6, [0, 0, 0], "linear"]],
+    "hip_l": [[0, [-2, 0, 5]], [2.4, [-86, 0, 7]], [3.0, [-86, 0, 7], "linear"], [5.4, [-2, 0, 5]], [6, [-2, 0, 5], "linear"]],
+    "knee_l": [[0, [4, 0, 0]], [2.4, [86, 0, 0]], [3.0, [86, 0, 0], "linear"], [5.4, [4, 0, 0]], [6, [4, 0, 0], "linear"]],
+    "hip_r": [[0, [-2, 0, -5]], [2.4, [-86, 0, -7]], [3.0, [-86, 0, -7], "linear"], [5.4, [-2, 0, -5]], [6, [-2, 0, -5], "linear"]],
+    "knee_r": [[0, [4, 0, 0]], [2.4, [86, 0, 0]], [3.0, [86, 0, 0], "linear"], [5.4, [4, 0, 0]], [6, [4, 0, 0], "linear"]],
+    "shoulder_l": [[0, [-10, 0, 8]], [2.4, [-74, 0, 6]], [3.0, [-74, 0, 6], "linear"], [5.4, [-10, 0, 8]], [6, [-10, 0, 8], "linear"]],
+    "shoulder_r": [[0, [-10, 0, -8]], [2.4, [-74, 0, -6]], [3.0, [-74, 0, -6], "linear"], [5.4, [-10, 0, -8]], [6, [-10, 0, -8], "linear"]]
+  },
+  "working": ["hip_l", "knee_l", "hip_r", "knee_r", "pelvis"],
+  "setup": ["Stand in front of sturdy chair", "Feet shoulder-width apart"],
+  "form": ["Sit hips back toward the chair with arms forward", "Tap seat lightly without flopping", "Exhale as you stand tall"],
+  "phases": [
+    {"start": 0.0, "end": 2.4, "kind": "move", "breath": "inhale", "cue": "Lower toward chair, inhale"},
+    {"start": 2.4, "end": 3.0, "kind": "holdPosition", "breath": "breathe", "cue": "Light tap on seat"},
+    {"start": 3.0, "end": 5.4, "kind": "return", "breath": "exhale", "cue": "Stand tall smoothly, exhale", "countsRep": true},
+    {"start": 5.4, "end": 6.0, "kind": "rest", "breath": "breathe", "cue": "Steady breath"}
+  ],
+  "props": [
+    {"type": "chair", "pos": [0, 0, -0.1], "seatHeight": 0.4}
+  ],
+  "camera": {
+    "default": "threeQuarter",
+    "presets": {
+      "front": {"azimuth": 0, "elevation": 5, "target": "chest", "margin": 0.15},
+      "side": {"azimuth": 90, "elevation": 5, "target": "chest", "margin": 0.15},
+      "threeQuarter": {"azimuth": 35, "elevation": 8, "target": "chest", "margin": 0.15}
+    }
+  },
+  "dose": {
+    "type": "reps",
+    "sets": [2, 3],
+    "reps": [8, 10],
+    "repsPerLoop": 1,
+    "tempo": "2.2-0.8-3-0"
+  },
+  "safety": {
+    "limits": ["H1"],
+    "flag": "ok",
+    "headAboveHeart": true
+  },
+  "review": {
+    "status": "reviewed",
+    "by": "3D Animator",
+    "date": "2026-12-12"
+  }
+}

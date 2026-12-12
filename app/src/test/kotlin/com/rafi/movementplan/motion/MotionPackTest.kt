@@ -3,8 +3,10 @@ package com.rafi.movementplan.motion
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import java.io.File
+import java.security.MessageDigest
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -15,13 +17,19 @@ import kotlin.math.abs
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
 class MotionPackTest {
+    private val CLIP_CATEGORIES = setOf("seated_core", "resistance", "digestion", "walk")
+
     @Test
-    fun packSkeletonAndAllElevenMotionsParse() {
+    fun packSkeletonAndAllThirtyThreeMotionsParse() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val library = MotionLibrary(context)
         val pack = library.pack()
-        assertEquals("1.0.0", pack.version)
-        assertEquals(11, pack.motionIds.size)
+        val packJson = JSONObject(library.text("pack.json"))
+        assertEquals("1.1.0", pack.version)
+        assertEquals("full-plan-v2.3", packJson.getString("packId"))
+        assertEquals(33, pack.motionIds.size)
+        assertHashes(context, packJson.getJSONArray("skeletons"))
+        assertHashes(context, packJson.getJSONArray("motions"))
         val skeleton = library.skeleton()
         assertEquals("mp-neutral-v1", skeleton.id)
         assertEquals("1.0.0", skeleton.version)
@@ -35,38 +43,151 @@ class MotionPackTest {
         }
         val head = skeleton.joints.first { it.name == "head" }
         assertEquals(listOf(0.165f, 0.165f, 0.158f), listOf(head.radii!!.x, head.radii.y, head.radii.z))
+        val categories = mutableSetOf<String>()
         pack.motionIds.forEach { id ->
             val clip = MotionJson.parseClip(library.motionFile(id).json)
             assertEquals(id, clip.id)
-            assertEquals("seated_core", clip.category)
+            assertTrue(clip.category in CLIP_CATEGORIES)
+            categories += clip.category
             assertEquals(skeleton.id, clip.skeleton)
             assertTrue(clip.duration > 0f)
             assertTrue(clip.phases.isNotEmpty())
             assertTrue(clip.working.isNotEmpty())
+            listOf("front", "side", "threeQuarter").forEach { preset ->
+                assertTrue(clip.cameraPresets.getValue(preset).margin >= 0.15f)
+            }
         }
+        assertEquals(CLIP_CATEGORIES, categories)
         val copied = library.text("seated-knee-lift.motion.json")
         assertTrue(copied.contains("\"id\": \"seated-knee-lift\""))
         assertTrue(File(context.filesDir, "motions/seated-knee-lift.motion.json").exists())
         assertTrue(File(context.filesDir, "motions/skeletons/mp-neutral-v1.json").exists())
+        assertEquals("side", MotionJson.parseClip(library.motionFile("wall-pushup").json).cameraDefault)
     }
 
     @Test
-    fun everySeatedCoreExerciseHasAMotionFile() {
+    fun everyPlannedExerciseHasOneMatchingClip() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val seed = context.assets.open("plan_seed.json").bufferedReader().use { it.readText() }
         val items = JSONObject(seed).getJSONArray("items")
         val library = MotionLibrary(context)
-        val ids = mutableListOf<String>()
+        val byCategory = linkedMapOf<String, MutableList<String>>()
+        CLIP_CATEGORIES.forEach { byCategory[it] = mutableListOf() }
         for (index in 0 until items.length()) {
             val item = items.getJSONObject(index)
-            if (item.optString("category") != "seated_core" || item.isNull("exerciseId")) continue
+            val category = item.optString("category")
+            if (category !in CLIP_CATEGORIES || item.isNull("exerciseId")) continue
             val exerciseId = item.getString("exerciseId")
             if (exerciseId.isBlank()) continue
-            ids += exerciseId
+            byCategory.getValue(category) += exerciseId
             assertTrue(library.has(exerciseId))
-            assertEquals(exerciseId, MotionJson.parseClip(library.motionFile(exerciseId).json).id)
+            val clip = MotionJson.parseClip(library.motionFile(exerciseId).json)
+            assertEquals(exerciseId, clip.id)
+            assertEquals(category, clip.category)
         }
-        assertEquals(11, ids.distinct().size)
+        assertEquals(11, byCategory.getValue("seated_core").distinct().size)
+        assertEquals(11, byCategory.getValue("resistance").distinct().size)
+        assertEquals(8, byCategory.getValue("digestion").distinct().size)
+        assertEquals(3, byCategory.getValue("walk").distinct().size)
+        val planned = byCategory.values.flatten().toSet()
+        assertEquals(planned, library.pack().motionIds.toSet())
+    }
+
+    @Test
+    fun libraryRefreshesInstalledPackWhenVersionChanges() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val root = File(context.filesDir, "motions")
+        File(root, "skeletons").mkdirs()
+        File(root, "pack.json").writeText("""{"format":"mp-motion-pack","version":"1.0.0","motions":[]}""")
+        File(root, "skeletons/mp-neutral-v1.json").writeText("{}")
+        File(root, "stale-v1.motion.json").writeText("{}")
+        val library = MotionLibrary(context)
+        val pack = library.pack()
+        assertEquals("1.1.0", pack.version)
+        assertEquals(33, pack.motionIds.size)
+        assertFalse(File(root, "stale-v1.motion.json").exists())
+        assertTrue(File(root, "wall-pushup.motion.json").exists())
+        val knee = MotionJson.parseClip(library.motionFile("seated-knee-lift").json)
+        assertEquals(0.15f, knee.cameraPresets.getValue("threeQuarter").margin, 0f)
+        File(root, "marker.txt").writeText("keep")
+        assertEquals("1.1.0", library.pack().version)
+        assertTrue(File(root, "marker.txt").exists())
+    }
+
+    @Test
+    fun propFieldsParseAndBandAnchorsResolve() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val library = MotionLibrary(context)
+        val wall = MotionJson.parseClip(library.motionFile("wall-pushup").json).props.single()
+        assertEquals("wall", wall.type)
+        assertEquals(Vec3(1.4f, 2f, 0.08f), wall.size)
+        assertEquals(0.36f, wall.position.z, 0f)
+        val bridge = MotionJson.parseClip(library.motionFile("glute-bridge").json).props
+        assertEquals(listOf("bed", "pillow"), bridge.map { it.type })
+        assertEquals(1, MotionProps.staticPieces(bridge[1]).size)
+        val child = MotionJson.parseClip(library.motionFile("childs-pose").json).props.first { it.type == "pillow" }
+        val pillows = MotionProps.staticPieces(child)
+        assertEquals(2, pillows.size)
+        assertEquals(PropMesh.SPHERE, pillows[0].mesh)
+        assertEquals(0.06f, pillows[0].center.y, 1e-4f)
+        assertEquals(0.18f, pillows[1].center.y, 1e-4f)
+        assertEquals(0.24f, pillows[0].scale.x, 1e-4f)
+        val bands = MotionJson.parseClip(library.motionFile("band-row").json).props.filter { it.type == "band" }
+        assertEquals(listOf("wrist_l", "ankle_l"), bands[0].anchors)
+        assertEquals(listOf("wrist_r", "ankle_r"), bands[1].anchors)
+        val press = MotionJson.parseClip(library.motionFile("chest-press").json).props.filter { it.type == "band" }
+        assertEquals("world:0.19,0.72,-0.25", press[0].anchors[1])
+        val joints = mapOf("wrist_l" to Vec3(0.2f, 1f, 0.1f))
+        assertEquals(Vec3(0.2f, 1f, 0.1f), MotionProps.resolveAnchor("wrist_l", joints))
+        assertEquals(Vec3(0.19f, 0.72f, -0.25f), MotionProps.resolveAnchor("world:0.19,0.72,-0.25", emptyMap()))
+        assertEquals(null, MotionProps.resolveAnchor("world:nope", emptyMap()))
+        val span = MotionProps.bandSpan(Vec3(0f, 0f, 0f), Vec3(0f, 3f, 4f))
+        assertEquals(Vec3(0f, 1.5f, 2f), span.midpoint)
+        assertEquals(5f, span.length, 1e-5f)
+        assertEquals(0.6f, span.direction.y, 1e-5f)
+        assertEquals(0.8f, span.direction.z, 1e-5f)
+        assertEquals(0.01f, MotionProps.bandSpan(Vec3(0f, 0f, 0f), Vec3(0.001f, 0f, 0f)).length, 0f)
+        val bells = MotionJson.parseClip(library.motionFile("overhead-press").json).props.filter { it.type == "dumbbell" }
+        assertEquals(listOf("wrist_l"), bells[0].anchors)
+        assertEquals(listOf("wrist_r"), bells[1].anchors)
+        val pieces = MotionProps.dumbbellPieces()
+        assertEquals(listOf(0f, -0.075f, 0.075f), pieces.map { it.center.x })
+        assertTrue(pieces.all { it.center.y == -0.09f && it.rotZ > 1f })
+        val walk = MotionJson.parseClip(library.motionFile("walk-warmup").json).props.single()
+        assertEquals("treadmill", walk.type)
+        assertEquals(2.8f, walk.beltSpeedKmh, 1e-4f)
+        assertEquals(7, MotionProps.staticPieces(walk).size)
+        val probe = MotionJson.parseClip(
+            """
+            {
+              "format": "mp-motion",
+              "id": "prop-probe",
+              "name": "Probe",
+              "category": "resistance",
+              "skeleton": "mp-neutral-v1",
+              "duration": 1,
+              "tracks": {},
+              "working": ["hip_l"],
+              "phases": [{"start": 0, "end": 1, "kind": "move", "breath": "breathe", "cue": "Go"}],
+              "props": [
+                {"type": "wall", "unused": true},
+                {"type": "bed", "mystery": "ok"},
+                {"type": "treadmill", "beltSpeedKmh": 4.2, "note": "ignored"}
+              ]
+            }
+            """.trimIndent(),
+        )
+        assertEquals(MotionProps.WALL_SIZE, probe.props[0].size)
+        assertEquals(MotionProps.BED_SIZE, probe.props[1].size)
+        assertEquals(4.2f, probe.props[2].beltSpeedKmh, 1e-4f)
+        val framed = MotionFraming.clipBounds(library.skeleton(), MotionJson.parseClip(library.motionFile("wall-pushup").json))
+        assertTrue(framed.max.y >= 1.9f)
+        assertTrue(framed.min.y <= 0f)
+        val upright = MotionMath.transformPoint(MotionMath.rotationZ((Math.PI / 2.0).toFloat()), Vec3(0f, 1f, 0f))
+        assertEquals(-1f, upright.x, 1e-4f)
+        assertEquals(0f, upright.y, 1e-4f)
+        val rail = MotionMath.transformPoint(MotionMath.rotationX((Math.PI / 2.0).toFloat()), Vec3(0f, 1f, 0f))
+        assertEquals(1f, rail.z, 1e-4f)
     }
 
     @Test
@@ -127,9 +248,9 @@ class MotionPackTest {
         assertEquals("core-march", ActiveViewport.toggle(null, "core-march"))
         assertEquals("core-knee", ActiveViewport.toggle("core-march", "core-knee"))
         assertEquals(null, ActiveViewport.toggle("core-knee", "core-knee"))
-        assertEquals("core-march", ActiveViewport.initialOpen(true, listOf("core-march", "core-knee")))
-        assertEquals(null, ActiveViewport.initialOpen(false, listOf("res-row")))
-        assertEquals(null, ActiveViewport.initialOpen(true, emptyList()))
+        assertEquals("core-march", ActiveViewport.initialOpen(listOf("core-march", "core-knee")))
+        assertEquals("res-row", ActiveViewport.initialOpen(listOf("res-row")))
+        assertEquals(null, ActiveViewport.initialOpen(emptyList()))
     }
 
     @Test
@@ -166,6 +287,19 @@ class MotionPackTest {
             mesh.indices.forEach { index -> assertTrue(index in 0 until mesh.positions.size / 3) }
         }
     }
+
+    private fun assertHashes(context: Context, rows: org.json.JSONArray) {
+        for (index in 0 until rows.length()) {
+            val row = rows.getJSONObject(index)
+            val relative = row.getString("file")
+            val bytes = context.assets.open("motions/$relative").use { it.readBytes() }
+            assertEquals(relative, row.getString("sha256"), sha256(bytes))
+            if (row.has("bytes")) assertEquals(relative, row.getInt("bytes"), bytes.size)
+        }
+    }
+
+    private fun sha256(bytes: ByteArray): String =
+        MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 
     private fun assertClose(expected: Quat, actual: Quat) {
         val same = abs(expected.w - actual.w) + abs(expected.x - actual.x) +

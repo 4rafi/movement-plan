@@ -1,0 +1,94 @@
+{
+  "format": "mp-motion",
+  "version": "1.0.0",
+  "id": "leg-curl",
+  "name": "Seated leg curl",
+  "category": "resistance",
+  "bodyRegion": "lower",
+  "skeleton": "mp-neutral-v1",
+  "duration": 10.0,
+  "fps": 60,
+  "loop": true,
+  "root": {
+    "keys": [[0, [0, 0.52, 0]]]
+  },
+  "base": {
+    "pelvis": [0, 0, 0],
+    "spine_lower": [0, 0, 0],
+    "spine_upper": [-3, 0, 0],
+    "neck": [3, 0, 0],
+    "head": [0, 0, 0],
+    "shoulder_l": [-18, 0, 8],
+    "elbow_l": [-28, 0, 0],
+    "shoulder_r": [-18, 0, -8],
+    "elbow_r": [-28, 0, 0],
+    "hip_l": [-90, 0, 6],
+    "knee_l": [55, 0, 0],
+    "ankle_l": [0, 0, 0],
+    "hip_r": [-90, 0, -6],
+    "knee_r": [55, 0, 0],
+    "ankle_r": [0, 0, 0]
+  },
+  "tracks": {
+    "knee_l": [[0, [55, 0, 0]], [2.0, [118, 0, 0]], [3.0, [118, 0, 0], "linear"], [4.8, [55, 0, 0]], [10, [55, 0, 0], "linear"]],
+    "knee_r": [[0, [55, 0, 0]], [5.0, [55, 0, 0], "linear"], [7.0, [118, 0, 0]], [8.0, [118, 0, 0], "linear"], [9.8, [55, 0, 0]], [10, [55, 0, 0], "linear"]]
+  },
+  "working": ["knee_l", "knee_r"],
+  "setup": ["Sit tall on chair", "Loop front-anchored band on ankle"],
+  "form": ["Pull heel smoothly back under the chair", "Keep torso tall", "Return with control"],
+  "phases": [
+    {"start": 0.0, "end": 2.0, "kind": "move", "side": "left", "breath": "exhale", "cue": "Pull left heel back, exhale"},
+    {"start": 2.0, "end": 3.0, "kind": "holdPosition", "side": "left", "breath": "breathe", "cue": "Hold briefly, keep breathing"},
+    {
+      "start": 3.0,
+      "end": 5.0,
+      "kind": "return",
+      "side": "left",
+      "breath": "inhale",
+      "cue": "Release slowly, inhale",
+      "countsRep": true
+    },
+    {"start": 5.0, "end": 7.0, "kind": "move", "side": "right", "breath": "exhale", "cue": "Pull right heel back, exhale"},
+    {"start": 7.0, "end": 8.0, "kind": "holdPosition", "side": "right", "breath": "breathe", "cue": "Hold briefly, keep breathing"},
+    {
+      "start": 8.0,
+      "end": 10.0,
+      "kind": "return",
+      "side": "right",
+      "breath": "inhale",
+      "cue": "Release slowly, inhale",
+      "countsRep": true
+    }
+  ],
+  "props": [
+    {"type": "chair", "pos": [0, 0, -0.06], "seatHeight": 0.4},
+    {"type": "band", "anchors": ["ankle_l", "world:0.08,0.12,0.78"]},
+    {"type": "band", "anchors": ["ankle_r", "world:-0.08,0.12,0.78"]}
+  ],
+  "camera": {
+    "default": "threeQuarter",
+    "presets": {
+      "front": {"azimuth": 0, "elevation": 5, "target": "chest", "margin": 0.15},
+      "side": {"azimuth": 90, "elevation": 5, "target": "chest", "margin": 0.15},
+      "threeQuarter": {"azimuth": 35, "elevation": 8, "target": "chest", "margin": 0.15}
+    }
+  },
+  "dose": {
+    "type": "reps",
+    "sets": [2, 3],
+    "reps": [10, 12],
+    "perSide": true,
+    "repsPerLoop": 1,
+    "tempo": "2-1-2-0"
+  },
+  "safety": {
+    "limits": ["H1"],
+    "flag": "ok",
+    "headAboveHeart": true
+  },
+  "review": {
+    "status": "reviewed",
+    "by": "3D Animator",
+    "date": "2026-12-12"
+  }
+}

@@ -64,8 +64,17 @@ object MotionFraming {
             grow(world.position + world.rotation * segment.from, segment.radius)
             grow(world.position + world.rotation * segment.to, segment.radius)
         }
-        props.filter { it.type == "chair" }.forEach { prop ->
-            grow(prop.position + Vec3(0f, prop.seatHeight + 0.3f, 0f), 0.45f)
+        props.forEach { prop ->
+            if (prop.type == "chair") {
+                grow(prop.position + Vec3(0f, prop.seatHeight + 0.3f, 0f), 0.45f)
+            }
+            MotionProps.staticBounds(prop)?.let { extra ->
+                grow(extra.min, 0f)
+                grow(extra.max, 0f)
+            }
+            prop.anchors.forEach { anchor ->
+                MotionProps.parseWorld(anchor)?.let { grow(it, 0.04f) }
+            }
         }
         if (!seeded) return Aabb(Vec3(-0.2f, 0f, -0.2f), Vec3(0.2f, 0.2f, 0.2f))
         return Aabb(Vec3(minX, min(minY, 0f), minZ), Vec3(maxX, maxY, maxZ))

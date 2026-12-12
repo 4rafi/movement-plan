@@ -274,10 +274,12 @@ fun TrainScreen(
     onGear: () -> Unit,
     onStart: () -> Unit,
 ) {
+    val rows = model.exercises + model.library
+    val openHasClip = rows.any { it.id == expandedId && it.exerciseId != null }
     val handle = rememberSeatedPlayer(
-        active = model.seatedCore && expandedId != null,
+        active = openHasClip,
         openId = expandedId,
-        rows = model.exercises + model.library,
+        rows = rows,
     )
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp),
@@ -310,13 +312,13 @@ fun TrainScreen(
         }
         Text("In this session", fontFamily = FrauncesFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.padding(top = 16.dp, bottom = 8.dp))
         model.exercises.forEach { row ->
-            ExerciseBlock(row, model.seatedCore, expandedId == row.id, handle.player, handle.showHint) { onExpand(row.id) }
+            ExerciseBlock(row, expandedId == row.id, handle.player, handle.showHint) { onExpand(row.id) }
             Spacer(Modifier.height(8.dp))
         }
         if (model.library.isNotEmpty()) {
             Text("All exercises", fontFamily = FrauncesFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.padding(top = 8.dp, bottom = 8.dp))
             model.library.forEach { row ->
-                ExerciseBlock(row, model.seatedCore, expandedId == row.id, handle.player, handle.showHint) { onExpand(row.id) }
+                ExerciseBlock(row, expandedId == row.id, handle.player, handle.showHint) { onExpand(row.id) }
                 Spacer(Modifier.height(8.dp))
             }
         }
@@ -661,8 +663,8 @@ private fun NumberDialog(title: String, initial: String, suffix: String, allowEm
 @Composable
 fun SessionScreen(model: TrainModel, onBack: () -> Unit, onFinish: () -> Unit) {
     val exerciseKey = model.exercises.joinToString { it.id }
-    var openId by remember(model.seatedCore, exerciseKey) { mutableStateOf(sessionOpenId(model)) }
-    val handle = rememberSeatedPlayer(model.seatedCore && openId != null, openId, model.exercises)
+    var openId by remember(exerciseKey) { mutableStateOf(sessionOpenId(model)) }
+    val handle = rememberSeatedPlayer(openId != null, openId, model.exercises)
     Column(
         Modifier.fillMaxSize().background(Cream).verticalScroll(rememberScrollState()).padding(18.dp),
     ) {
@@ -670,11 +672,7 @@ fun SessionScreen(model: TrainModel, onBack: () -> Unit, onFinish: () -> Unit) {
         Text(model.heroTitle, fontFamily = FrauncesFamily, fontWeight = FontWeight.Bold, fontSize = 30.sp)
         Text(model.heroDetail, color = TextOnCream, fontFamily = FigtreeFamily)
         Text(
-            if (model.seatedCore) {
-                "Breathe steadily the whole way. Never hold your breath."
-            } else {
-                "Breathe steadily the whole way. Never hold your breath. Guided timing arrives in a later version."
-            },
+            "Breathe steadily the whole way. Never hold your breath.",
             color = Teal,
             fontFamily = FigtreeFamily,
             modifier = Modifier
@@ -684,7 +682,7 @@ fun SessionScreen(model: TrainModel, onBack: () -> Unit, onFinish: () -> Unit) {
                 .padding(12.dp),
         )
         model.exercises.forEach { row ->
-            if (model.seatedCore && row.exerciseId != null) {
+            if (row.exerciseId != null) {
                 SeatedExerciseCard(
                     row = row,
                     open = openId == row.id,

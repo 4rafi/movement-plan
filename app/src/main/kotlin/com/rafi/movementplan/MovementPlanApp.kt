@@ -9,6 +9,7 @@ import android.content.res.Configuration
 import android.util.Log
 import androidx.core.content.ContextCompat
 import com.rafi.movementplan.app.AppContainer
+import com.rafi.movementplan.motion.MotionLibrary
 import androidx.glance.appwidget.updateAll
 import com.rafi.movementplan.widget.MidnightAlarm
 import com.rafi.movementplan.widget.TodayWidget
@@ -43,6 +44,11 @@ class MovementPlanApp : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        try {
+            MotionLibrary(this).ensureInstalled()
+        } catch (failure: Exception) {
+            Log.e(TAG, "Motion pack install failed", failure)
+        }
         ContextCompat.registerReceiver(
             this,
             clockChangeReceiver,

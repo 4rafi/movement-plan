@@ -1,0 +1,81 @@
+{
+  "format": "mp-motion",
+  "version": "1.0.0",
+  "id": "hip-abduction",
+  "name": "Seated hip abduction",
+  "category": "resistance",
+  "bodyRegion": "lower",
+  "skeleton": "mp-neutral-v1",
+  "duration": 6.0,
+  "fps": 60,
+  "loop": true,
+  "root": {
+    "keys": [[0, [0, 0.52, 0]]]
+  },
+  "base": {
+    "pelvis": [0, 0, 0],
+    "spine_lower": [0, 0, 0],
+    "spine_upper": [-3, 0, 0],
+    "neck": [3, 0, 0],
+    "head": [0, 0, 0],
+    "shoulder_l": [-18, 0, 8],
+    "elbow_l": [-28, 0, 0],
+    "shoulder_r": [-18, 0, -8],
+    "elbow_r": [-28, 0, 0],
+    "hip_l": [-90, 0, 6],
+    "knee_l": [90, 0, 0],
+    "ankle_l": [0, 0, 0],
+    "hip_r": [-90, 0, -6],
+    "knee_r": [90, 0, 0],
+    "ankle_r": [0, 0, 0]
+  },
+  "tracks": {
+    "hip_l": [[0, [-90, 0, 4]], [2.2, [-90, 18, 22]], [3.2, [-90, 18, 22], "linear"], [6.0, [-90, 0, 4]]],
+    "hip_r": [[0, [-90, 0, -4]], [2.2, [-90, -18, -22]], [3.2, [-90, -18, -22], "linear"], [6.0, [-90, 0, -4]]]
+  },
+  "working": ["hip_l", "hip_r", "pelvis"],
+  "setup": ["Sit tall on chair", "Band looped just above knees"],
+  "form": ["Press both knees outward against the band", "Keep feet planted and torso steady", "Bring knees back slowly"],
+  "phases": [
+    {"start": 0.0, "end": 2.2, "kind": "move", "side": "both", "breath": "exhale", "cue": "Press knees outward, exhale"},
+    {"start": 2.2, "end": 3.2, "kind": "holdPosition", "side": "both", "breath": "breathe", "cue": "Hold steady, keep breathing"},
+    {
+      "start": 3.2,
+      "end": 6.0,
+      "kind": "return",
+      "side": "both",
+      "breath": "inhale",
+      "cue": "Return slowly, inhale",
+      "countsRep": true
+    }
+  ],
+  "props": [
+    {"type": "chair", "pos": [0, 0, -0.06], "seatHeight": 0.4},
+    {"type": "band", "anchors": ["knee_l", "knee_r"]}
+  ],
+  "camera": {
+    "default": "front",
+    "presets": {
+      "front": {"azimuth": 0, "elevation": 5, "target": "chest", "margin": 0.15},
+      "side": {"azimuth": 90, "elevation": 5, "target": "chest", "margin": 0.15},
+      "threeQuarter": {"azimuth": 35, "elevation": 8, "target": "chest", "margin": 0.15}
+    }
+  },
+  "dose": {
+    "type": "reps",
+    "sets": [2, 3],
+    "reps": [10, 15],
+    "repsPerLoop": 1,
+    "tempo": "2.2-1-2.8-0"
+  },
+  "safety": {
+    "limits": ["H1"],
+    "flag": "ok",
+    "headAboveHeart": true
+  },
+  "review": {
+    "status": "reviewed",
+    "by": "3D Animator",
+    "date": "2026-12-12"
+  }
+}

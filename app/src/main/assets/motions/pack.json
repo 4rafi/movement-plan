@@ -1,25 +1,52 @@
 {
   "format": "mp-motion-pack",
-  "version": "1.0.0",
-  "packId": "seated-core-v2.2",
-  "generated": "2026-12-11",
+  "version": "1.1.0",
+  "packId": "full-plan-v2.3",
+  "generated": "2026-12-12",
   "skeletons": [
     {
       "id": "mp-neutral-v1",
       "version": "1.0.0",
       "file": "skeletons/mp-neutral-v1.json",
-      "sha256": "2eaf14a387f1e3922bb9df48ed53b8d8fb339cefb6f4f7563694383de1e0959f"
+      "sha256": "6ad9a54a784dc1d2f85c82387b6411a0fdf008b38a790aef8f5c9cc85c57798a"
     }
   ],
   "motions": [
+    {
+      "id": "walk-warmup",
+      "name": "Warm-up",
+      "category": "walk",
+      "version": "1.0.0",
+      "file": "walk-warmup.motion.json",
+      "bytes": 2650,
+      "sha256": "638cd46fcbc7183ec4b71691b6f0252e243142f560e1a12e1212da55c22f0d88"
+    },
+    {
+      "id": "walk-main",
+      "name": "Main walk",
+      "category": "walk",
+      "version": "1.0.0",
+      "file": "walk-main.motion.json",
+      "bytes": 2686,
+      "sha256": "82bcf34edce1c51c52df07fe64868a568f55c4b09bec70a7a9a3ca93f91a4b20"
+    },
+    {
+      "id": "walk-cooldown",
+      "name": "Cool-down",
+      "category": "walk",
+      "version": "1.0.0",
+      "file": "walk-cooldown.motion.json",
+      "bytes": 2663,
+      "sha256": "02de72411cb7189f80cb14e2740c995f6b23f5afe08a994e882c5aefd7040054"
+    },
     {
       "id": "abdominal-bracing",
       "name": "Abdominal bracing",
       "category": "seated_core",
       "version": "1.0.0",
       "file": "abdominal-bracing.motion.json",
-      "bytes": 2694,
-      "sha256": "e27ac59f779fbaaef605055fef58b864ed9269c0bfdb3f703a174a992216f20e"
+      "bytes": 2697,
+      "sha256": "fddd824e4d26a0f1c9b7ab6849c3313dfdb33e50252ed0cee03c0ff8784bd89a"
     },
     {
       "id": "pelvic-tilt",
@@ -27,8 +54,8 @@
       "category": "seated_core",
       "version": "1.0.0",
       "file": "pelvic-tilt.motion.json",
-      "bytes": 2705,
-      "sha256": "fb374f71974f9f201eca963f2d9d4234704d7ecd89a86e68a6dda54db59b73d8"
+      "bytes": 2708,
+      "sha256": "066dbd329d8e28b84c89487cdb0e38fcd714977e62564cc995c29437929cac3c"
     },
     {
       "id": "seated-marching",
@@ -36,8 +63,8 @@
       "category": "seated_core",
       "version": "1.0.0",
       "file": "seated-marching.motion.json",
-      "bytes": 3085,
-      "sha256": "8dcfe453b80dc7e682fd82574ab5497fd66c23a200284a888a1b4a0517223687"
+      "bytes": 3088,
+      "sha256": "45d191ef5c0672bccc41e8d429c96163da88e77b699b0dbc76f3295f4b23a2df"
     },
     {
       "id": "seated-knee-lift",
@@ -45,8 +72,8 @@
       "category": "seated_core",
       "version": "1.0.0",
       "file": "seated-knee-lift.motion.json",
-      "bytes": 3687,
-      "sha256": "cbe61326feed2e35c496f8398cfe26f9d73514be691ada188971d9fa37e09e1f"
+      "bytes": 3690,
+      "sha256": "d411a2acff268eb6b055ad88a5b76154b62bb4b77096922e79fd588a0727e058"
     },
     {
       "id": "seated-rotation",
@@ -54,8 +81,8 @@
       "category": "seated_core",
       "version": "1.0.0",
       "file": "seated-rotation.motion.json",
-      "bytes": 2789,
-      "sha256": "775ac6688c0fac95ee80b976cc6371f35fff129fcf0342f59a9a0702058f0ffe"
+      "bytes": 2792,
+      "sha256": "33f38895414ad80a03b3e294a799fabb51157da12f5b6d5b3af369fa2a5f1fb8"
     },
     {
       "id": "seated-side-bend",
@@ -63,8 +90,8 @@
       "category": "seated_core",
       "version": "1.0.0",
       "file": "seated-side-bend.motion.json",
-      "bytes": 3044,
-      "sha256": "d6c1d8a39e09563a88cbc2c0a33b146bc8242f12a524508e730363ac5d5503a0"
+      "bytes": 3047,
+      "sha256": "e54a8f33529cf9605f517fc4e9d316640120be387e9302d9e28ae77f1d7190cc"
     },
     {
       "id": "seated-cat-cow",
@@ -72,8 +99,8 @@
       "category": "seated_core",
       "version": "1.0.0",
       "file": "seated-cat-cow.motion.json",
-      "bytes": 2905,
-      "sha256": "1b818afc85bb17ce49b00b5053308f4027993161c74d1479c5a5b4de6d7e9d95"
+      "bytes": 2908,
+      "sha256": "5fd9a4017bfcac9e0935d87b5085a2d73ce3602723a2c86d6e99c70d5115a0a6"
     },
     {
       "id": "chair-bird-dog",
@@ -81,8 +108,8 @@
       "category": "seated_core",
       "version": "1.0.0",
       "file": "chair-bird-dog.motion.json",
-      "bytes": 4072,
-      "sha256": "bf3d902331899c13a10b013851bad4e3c5750c7548b082d06fd9b6a4b810af3d"
+      "bytes": 4075,
+      "sha256": "df113477613afb43af73976a2a73ee157de9286279c1e0e881d8cd95d2e9c0e1"
     },
     {
       "id": "sit-to-stand",
@@ -90,8 +117,8 @@
       "category": "seated_core",
       "version": "1.0.0",
       "file": "sit-to-stand.motion.json",
-      "bytes": 4658,
-      "sha256": "0661622fab918f918a49b752a0b8374b30ae8e0dd4856ed5194a135aa70ef0ef"
+      "bytes": 4661,
+      "sha256": "4f5323e873b7b58aa324f8f3c60d9c91abd7629f98c764668f4aa9b33a09a006"
     },
     {
       "id": "single-leg-stance",
@@ -99,8 +126,8 @@
       "category": "seated_core",
       "version": "1.0.0",
       "file": "single-leg-stance.motion.json",
-      "bytes": 3726,
-      "sha256": "60ed4f8227ab100c0eaafc2650d8bbcbaff9f3b4adb39f914842a19ae8624fa3"
+      "bytes": 3729,
+      "sha256": "b354cadafc450ade58654be5543109f4c08e4fd81a58d8c275b06c71b856da86"
     },
     {
       "id": "weight-shifts",
@@ -108,8 +135,179 @@
       "category": "seated_core",
       "version": "1.0.0",
       "file": "weight-shifts.motion.json",
-      "bytes": 2987,
-      "sha256": "730b9a1b76b9f627cfd2de118d76109960adb6c50099be9e7888d6382b153a9d"
+      "bytes": 2990,
+      "sha256": "1a53480afc50f296dc14d93ab734ab8560b9eefaa9802daa105e9beda31a3d70"
+    },
+    {
+      "id": "wall-pushup",
+      "name": "Wall push-up",
+      "category": "resistance",
+      "version": "1.0.0",
+      "file": "wall-pushup.motion.json",
+      "bytes": 2902,
+      "sha256": "cd22de6d7b5fe227e980e48578907f0d127549a4ca0413301fe3b64440160b94"
+    },
+    {
+      "id": "band-row",
+      "name": "Band seated row",
+      "category": "resistance",
+      "version": "1.0.0",
+      "file": "band-row.motion.json",
+      "bytes": 2696,
+      "sha256": "f3593e0c7f19818e1b7682b957e872fedef243f542fd1ce53784ba1f126e0286"
+    },
+    {
+      "id": "overhead-press",
+      "name": "Overhead press",
+      "category": "resistance",
+      "version": "1.0.0",
+      "file": "overhead-press.motion.json",
+      "bytes": 2757,
+      "sha256": "462d73d9f9c720fc71f0af47c63c3e06c983ff07bb04366426cbeddb71276a66"
+    },
+    {
+      "id": "chest-press",
+      "name": "Band chest press",
+      "category": "resistance",
+      "version": "1.0.0",
+      "file": "chest-press.motion.json",
+      "bytes": 2631,
+      "sha256": "4a3f6cd35ee728b6ee56b957d593e2fb9e7810939b21a76ebf341ce400e12789"
+    },
+    {
+      "id": "biceps-curl",
+      "name": "Biceps curl",
+      "category": "resistance",
+      "version": "1.0.0",
+      "file": "biceps-curl.motion.json",
+      "bytes": 2327,
+      "sha256": "dde51364787e24289a4f2f4961d09d7fa0af3e5bbff91aced400302c9210cfba"
+    },
+    {
+      "id": "chair-squat",
+      "name": "Chair squat",
+      "category": "resistance",
+      "version": "1.0.0",
+      "file": "chair-squat.motion.json",
+      "bytes": 3177,
+      "sha256": "51631074d969685a632a94d24e4215f9a6804f09e80bfa7b918ebb5196a632fb"
+    },
+    {
+      "id": "leg-extension",
+      "name": "Seated leg extension",
+      "category": "resistance",
+      "version": "1.0.0",
+      "file": "leg-extension.motion.json",
+      "bytes": 3138,
+      "sha256": "e33824f60c1ef90d40754ddbfbad0ab021c720864c583a1c12be41d8c17a1fa8"
+    },
+    {
+      "id": "leg-curl",
+      "name": "Seated leg curl",
+      "category": "resistance",
+      "version": "1.0.0",
+      "file": "leg-curl.motion.json",
+      "bytes": 2992,
+      "sha256": "66b82e5d757e002858022eec1465d2899226f73b0e172777e2cf592eb88f9f5d"
+    },
+    {
+      "id": "hip-abduction",
+      "name": "Seated hip abduction",
+      "category": "resistance",
+      "version": "1.0.0",
+      "file": "hip-abduction.motion.json",
+      "bytes": 2403,
+      "sha256": "efce938b19fa58cb205d888c4f25d8f769d70a9f792a90865114e7420aedd421"
+    },
+    {
+      "id": "glute-bridge",
+      "name": "Glute bridge",
+      "category": "resistance",
+      "version": "1.0.0",
+      "file": "glute-bridge.motion.json",
+      "bytes": 3086,
+      "sha256": "f3e6212f58c3db51ac6773687f15fe4fb153bb245622a132e55420a3785db7a9"
+    },
+    {
+      "id": "calf-raise",
+      "name": "Standing calf raise",
+      "category": "resistance",
+      "version": "1.0.0",
+      "file": "calf-raise.motion.json",
+      "bytes": 2319,
+      "sha256": "ae83bd38d3b8805d4b7afa583bb6d16c8adabe2d440830b026d965d47a0554cc"
+    },
+    {
+      "id": "diaphragmatic-breathing",
+      "name": "Diaphragmatic breathing",
+      "category": "digestion",
+      "version": "1.0.0",
+      "file": "diaphragmatic-breathing.motion.json",
+      "bytes": 2148,
+      "sha256": "a3f188bcf0b4c85fd6c4c63469119290da01b1fca25c2eb83775da646fe8a5c0"
+    },
+    {
+      "id": "digestion-cat-cow",
+      "name": "Seated cat-cow",
+      "category": "digestion",
+      "version": "1.0.0",
+      "file": "digestion-cat-cow.motion.json",
+      "bytes": 2380,
+      "sha256": "f15e80575be51f2616eeac885415130b286ea1e7209358adfbd39c02bb5493d2"
+    },
+    {
+      "id": "seated-twist",
+      "name": "Seated twist",
+      "category": "digestion",
+      "version": "1.0.0",
+      "file": "seated-twist.motion.json",
+      "bytes": 3508,
+      "sha256": "a23a445219b9c07e7af5e0bae3dc86501c206a9ffe127adceab57bb8baff9ef0"
+    },
+    {
+      "id": "digestion-side-bend",
+      "name": "Seated side bend",
+      "category": "digestion",
+      "version": "1.0.0",
+      "file": "digestion-side-bend.motion.json",
+      "bytes": 2701,
+      "sha256": "05d069f9b1394179f42348eaf09ca65f425bb0421693baa2247d36396156a8d7"
+    },
+    {
+      "id": "knee-to-chest",
+      "name": "Seated knee-to-chest",
+      "category": "digestion",
+      "version": "1.0.0",
+      "file": "knee-to-chest.motion.json",
+      "bytes": 3709,
+      "sha256": "528f2b6774c9e863d506f415acef77084bcf68c7b378a88ee56286b2b81825ae"
+    },
+    {
+      "id": "bed-knees-to-chest",
+      "name": "Bed knees-to-chest",
+      "category": "digestion",
+      "version": "1.0.0",
+      "file": "bed-knees-to-chest.motion.json",
+      "bytes": 3199,
+      "sha256": "fcdf3adbdca7ed80731d150bdff870f168a4299c6e49100b1a9f4973cd8cb414"
+    },
+    {
+      "id": "childs-pose",
+      "name": "Child's pose",
+      "category": "digestion",
+      "version": "1.0.0",
+      "file": "childs-pose.motion.json",
+      "bytes": 3182,
+      "sha256": "bf22f61214374974930141d38ee71ab31a1bbf0c5ceb78d09101822a3bd97c4c"
+    },
+    {
+      "id": "forward-fold",
+      "name": "Supported forward fold",
+      "category": "digestion",
+      "version": "1.0.0",
+      "file": "forward-fold.motion.json",
+      "bytes": 3397,
+      "sha256": "f26df4fadff6bbab01da0168f91b847a6b1c1322f3846d9135e5819c3d2f7107"
     }
   ]
 }

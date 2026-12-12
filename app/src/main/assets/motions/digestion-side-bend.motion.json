@@ -1,0 +1,77 @@
+{
+  "format": "mp-motion",
+  "version": "1.0.0",
+  "id": "digestion-side-bend",
+  "name": "Seated side bend",
+  "category": "digestion",
+  "bodyRegion": "core",
+  "skeleton": "mp-neutral-v1",
+  "duration": 8.0,
+  "fps": 60,
+  "loop": true,
+  "root": {
+    "keys": [[0, [0, 0.52, 0]]]
+  },
+  "base": {
+    "pelvis": [0, 0, 0],
+    "spine_lower": [0, 0, 0],
+    "spine_upper": [-3, 0, 0],
+    "neck": [3, 0, 0],
+    "head": [0, 0, 0],
+    "shoulder_l": [0, 0, 10],
+    "elbow_l": [-8, 0, 0],
+    "shoulder_r": [0, 0, -10],
+    "elbow_r": [-8, 0, 0],
+    "hip_l": [-90, 0, 6],
+    "knee_l": [90, 0, 0],
+    "ankle_l": [0, 0, 0],
+    "hip_r": [-90, 0, -6],
+    "knee_r": [90, 0, 0],
+    "ankle_r": [0, 0, 0]
+  },
+  "tracks": {
+    "spine_lower": [[0, [0, 0, 0]], [2.0, [0, 0, 14]], [4.0, [0, 0, 0]], [6.0, [0, 0, -14]], [8.0, [0, 0, 0]]],
+    "spine_upper": [[0, [-3, 0, 0]], [2.0, [-3, 0, 11]], [4.0, [-3, 0, 0]], [6.0, [-3, 0, -11]], [8.0, [-3, 0, 0]]],
+    "shoulder_l": [[0, [0, 0, 10]], [2.0, [0, 0, 26]], [4.0, [0, 0, 10]], [6.0, [0, 0, 10]], [8.0, [0, 0, 10]]],
+    "shoulder_r": [[0, [0, 0, -10]], [2.0, [0, 0, -10]], [4.0, [0, 0, -10]], [6.0, [0, 0, -26]], [8.0, [0, 0, -10]]]
+  },
+  "working": ["spine_lower", "spine_upper"],
+  "setup": ["Sit tall on chair", "Arms relaxed by your sides"],
+  "form": ["Lean sideways gently without collapsing forward", "Keep both hips grounded", "Breathe smoothly into the open side"],
+  "phases": [
+    {"start": 0.0, "end": 2.0, "kind": "move", "side": "right", "breath": "exhale", "cue": "Side-bend right, exhale"},
+    {"start": 2.0, "end": 4.0, "kind": "return", "side": "right", "breath": "inhale", "cue": "Return tall, inhale", "countsRep": true},
+    {"start": 4.0, "end": 6.0, "kind": "move", "side": "left", "breath": "exhale", "cue": "Side-bend left, exhale"},
+    {"start": 6.0, "end": 8.0, "kind": "return", "side": "left", "breath": "inhale", "cue": "Return tall, inhale", "countsRep": true}
+  ],
+  "props": [
+    {"type": "chair", "pos": [0, 0, -0.06], "seatHeight": 0.4}
+  ],
+  "camera": {
+    "default": "front",
+    "presets": {
+      "front": {"azimuth": 0, "elevation": 5, "target": "chest", "margin": 0.15},
+      "side": {"azimuth": 90, "elevation": 5, "target": "chest", "margin": 0.15},
+      "threeQuarter": {"azimuth": 35, "elevation": 8, "target": "chest", "margin": 0.15}
+    }
+  },
+  "dose": {
+    "type": "reps",
+    "sets": [1, 2],
+    "reps": [8, 10],
+    "perSide": true,
+    "repsPerLoop": 1,
+    "tempo": "2-0-2-0"
+  },
+  "safety": {
+    "limits": ["H1"],
+    "flag": "ok",
+    "headAboveHeart": true,
+    "mealGapHours": 0.5
+  },
+  "review": {
+    "status": "reviewed",
+    "by": "3D Animator",
+    "date": "2026-12-12"
+  }
+}

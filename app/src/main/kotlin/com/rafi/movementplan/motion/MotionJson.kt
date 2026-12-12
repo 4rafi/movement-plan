@@ -69,11 +69,20 @@ object MotionJson {
             },
             props = List(propsJson.length()) { index ->
                 val prop = propsJson.getJSONObject(index)
+                val type = prop.getString("type")
+                val anchorsJson = prop.optJSONArray("anchors")
                 MotionProp(
-                    type = prop.getString("type"),
+                    type = type,
                     position = prop.optJSONArray("pos")?.let { vec3(it) } ?: Vec3(0f, 0f, 0f),
                     rotY = prop.optDouble("rotY", 0.0).toFloat(),
                     seatHeight = prop.optDouble("seatHeight", 0.4).toFloat(),
+                    size = prop.optJSONArray("size")?.let { vec3(it) } ?: defaultPropSize(type),
+                    anchors = if (anchorsJson == null) {
+                        emptyList()
+                    } else {
+                        List(anchorsJson.length()) { anchorsJson.getString(it) }
+                    },
+                    beltSpeedKmh = prop.optDouble("beltSpeedKmh", 0.0).toFloat(),
                 )
             },
             cameraDefault = camera?.optString("default", "threeQuarter")?.ifBlank { "threeQuarter" } ?: "threeQuarter",
@@ -113,6 +122,12 @@ object MotionJson {
             value = vec3(row.getJSONArray(1)),
             ease = if (row.length() > 2) row.getString(2) else "inOutSine",
         )
+    }
+
+    private fun defaultPropSize(type: String) = when (type) {
+        "wall" -> MotionProps.WALL_SIZE
+        "bed" -> MotionProps.BED_SIZE
+        else -> Vec3(0f, 0f, 0f)
     }
 
     private fun vec3(array: JSONArray) = Vec3(

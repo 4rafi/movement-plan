@@ -1,0 +1,75 @@
+{
+  "format": "mp-motion",
+  "version": "1.0.0",
+  "id": "walk-main",
+  "name": "Main walk",
+  "category": "walk",
+  "bodyRegion": "full",
+  "skeleton": "mp-neutral-v1",
+  "duration": 1.4,
+  "fps": 60,
+  "loop": true,
+  "root": {
+    "keys": [[0.0, [0, 1.09, 0]], [0.35, [0, 1.11, 0]], [0.7, [0, 1.09, 0]], [1.05, [0, 1.11, 0]], [1.4, [0, 1.09, 0]]]
+  },
+  "base": {
+    "pelvis": [0, 0, 0],
+    "spine_lower": [0, 0, 0],
+    "spine_upper": [-2, 0, 0],
+    "neck": [2, 0, 0],
+    "head": [0, 0, 0],
+    "shoulder_l": [-8, 0, 8],
+    "elbow_l": [-48, 0, 0],
+    "shoulder_r": [-8, 0, -8],
+    "elbow_r": [-48, 0, 0],
+    "hip_l": [0, 0, 3],
+    "knee_l": [3, 0, 0],
+    "ankle_l": [0, 0, 0],
+    "hip_r": [0, 0, -3],
+    "knee_r": [3, 0, 0],
+    "ankle_r": [0, 0, 0]
+  },
+  "tracks": {
+    "hip_l": [[0.0, [-26, 0, 3]], [0.35, [0, 0, 3]], [0.7, [16, 0, 3]], [1.05, [-14, 0, 3]], [1.4, [-26, 0, 3]]],
+    "knee_l": [[0.0, [8, 0, 0]], [0.35, [12, 0, 0]], [0.7, [14, 0, 0]], [1.05, [42, 0, 0]], [1.4, [8, 0, 0]]],
+    "hip_r": [[0.0, [16, 0, -3]], [0.35, [-14, 0, -3]], [0.7, [-26, 0, -3]], [1.05, [0, 0, -3]], [1.4, [16, 0, -3]]],
+    "knee_r": [[0.0, [14, 0, 0]], [0.35, [42, 0, 0]], [0.7, [8, 0, 0]], [1.05, [12, 0, 0]], [1.4, [14, 0, 0]]],
+    "shoulder_l": [[0.0, [20, 0, 8]], [0.7, [-26, 0, 8]], [1.4, [20, 0, 8]]],
+    "shoulder_r": [[0.0, [-26, 0, -8]], [0.7, [20, 0, -8]], [1.4, [-26, 0, -8]]],
+    "pelvis": [[0.0, [0, -4, 0]], [0.7, [0, 4, 0]], [1.4, [0, -4, 0]]]
+  },
+  "working": ["hip_l", "knee_l", "hip_r", "knee_r"],
+  "setup": ["2.0-2.5 mph, talk-test pace", "Arms swinging naturally"],
+  "form": ["Swing arms naturally from shoulders", "Use the talk test: full sentences", "Slow down for a minute if needed"],
+  "phases": [
+    {"start": 0.0, "end": 0.7, "kind": "move", "breath": "inhale", "cue": "Steady pace, talk-test breathing"},
+    {"start": 0.7, "end": 1.4, "kind": "move", "breath": "exhale", "cue": "Smooth stride, keep breathing", "countsRep": true}
+  ],
+  "props": [
+    {"type": "treadmill", "pos": [0, 0, 0.05], "beltSpeedKmh": 3.6}
+  ],
+  "camera": {
+    "default": "threeQuarter",
+    "presets": {
+      "front": {"azimuth": 0, "elevation": 5, "target": "chest", "margin": 0.15},
+      "side": {"azimuth": 90, "elevation": 5, "target": "chest", "margin": 0.15},
+      "threeQuarter": {"azimuth": 35, "elevation": 8, "target": "chest", "margin": 0.15}
+    }
+  },
+  "dose": {
+    "type": "time",
+    "sets": [1, 1],
+    "timeSec": [900, 1800],
+    "repsPerLoop": 1
+  },
+  "safety": {
+    "limits": ["H1", "H3"],
+    "flag": "ok",
+    "headAboveHeart": true
+  },
+  "review": {
+    "status": "reviewed",
+    "by": "3D Animator",
+    "date": "2026-12-12"
+  }
+}
